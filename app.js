@@ -249,6 +249,10 @@ function dragMove(x, y) {
   }
 }
 function endDrag() {
+  // Reference ClickWheel handlePanEnd: reset velocity, last tick time, and
+  // direction when a pan/wheel press ends, so a later slow spin can't inherit
+  // a stale fast-spin velocity (and any accumulated wheel delta is discarded).
+  wheelVelocity = 0; lastWheelAt = 0; wheelDir = 0; wheelAccum = 0;
   if (!dragging) return;
   dragging = false;
   if (view === "split") moveTo(selected);
