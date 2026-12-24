@@ -151,7 +151,12 @@ body {
   background: #fff; border: 1px solid #d3d3d3;
   transform: rotateY(180deg);
   overflow: hidden;
-  transition: opacity .5s ease;
+  /* Reference: Backside uses fadeScale — scale 0.3 -> 1, opacity, 0.5s tween */
+  animation: fadeScaleIn .5s ease;
+}
+@keyframes fadeScaleIn {
+  from { transform: rotateY(180deg) scale(.3); opacity: 0; }
+  to { transform: rotateY(180deg) scale(1); opacity: 1; }
 }
 .cover-item .backside .backside-header {
   flex-shrink: 0; padding: 4px 8px;
