@@ -156,8 +156,9 @@ function bindCoverflow() {
     el.addEventListener("click", () => {
       if (dragDist > 30) { dragDist = 0; return; } // a drag, not a tap
       const idx = +el.dataset.index;
+      // Reference: only the active cover responds to a center click
+      // (selectAlbum uses activeIndex only); side covers change only via scroll.
       if (idx === selected) { selectCurrent(); }
-      else { selected = idx; isSelected = false; playing = false; render(); }
     });
   });
 }
