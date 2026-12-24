@@ -47,6 +47,7 @@ let scrollY = 0; // continuous vertical scroll (split)
 let isSelected = false; // active cover flipped to its backside (CoverFlow's selectedAlbum)
 let playing = false; // CoverFlow's playingAlbum: Select on the backside enters Now Playing
 let wheelAccum = 0;
+let lastWheelAt = 0, wheelBurst = 0; // reference VELOCITY_SKIP_THRESHOLDS: fast spin skips more
 let letterTimer = null;
 let backsideIndex = 0; // reference BacksideContent's SelectableList activeIndex
 
@@ -177,30 +178,35 @@ function moveTo(index) {
   }
   render();
 }
-function step(delta) {
+function step(delta, skip = 1) {
   if (isSelected || playing) return; // Cover Flow blocks scrolling while selected / playing
-  moveTo(selected + delta);
+  moveTo(selected + delta * skip);
 }
 
 // Reference BacksideContent: while the cover is selected, scroll moves the
 // track list (SelectableList), not the cover. Shared by wheel, drag, and keyboard.
-function scrollBackside(dir) {
+function scrollBackside(dir, skip = 1) {
   const max = filtered()[selected].genres.length - 1;
-  backsideIndex = Math.max(0, Math.min(backsideIndex + dir, max));
+  backsideIndex = Math.max(0, Math.min(backsideIndex + dir * skip, max));
   render();
 }
 
-// Scroll: accumulate wheel delta, step one item per ~40px (like the click-wheel threshold)
+// Scroll: accumulate wheel delta, step per ~40px. Fast spin (events within
+// 250ms of each other, cf. VELOCITY_TIMEOUT_MS) skips: burst>=2 -> 3, >=4 -> 5, >=6 -> 8.
 function scrollBy(delta) {
+  const now = Date.now();
+  wheelBurst = (now - lastWheelAt < 250) ? wheelBurst + 1 : 1;
+  lastWheelAt = now;
   wheelAccum += delta;
   if (Math.abs(delta) >= 120) showLetter();
   if (Math.abs(wheelAccum) < 40) return;
   const dir = wheelAccum > 0 ? 1 : -1;
+  const skip = wheelBurst >= 6 ? 8 : wheelBurst >= 4 ? 5 : wheelBurst >= 2 ? 3 : 1;
   wheelAccum = 0;
   if (isSelected && !playing) { // BacksideContent SelectableList: scroll moves the track, not the cover
-    scrollBackside(dir);
+    scrollBackside(dir, skip);
   } else if (!isSelected && !playing) {
-    step(dir);
+    step(dir, skip);
   }
 }
 
