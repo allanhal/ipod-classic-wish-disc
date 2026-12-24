@@ -111,23 +111,27 @@ body {
   height: 100%;
   padding-top: 20px;
   perspective: 500px;
-  font-size: 16px;
+  /* Covers scale with the screen like the original (8em), bigger on phones */
+  font-size: clamp(16px, 4.2vw, 22px);
   overflow: hidden;
 }
 .cover-item {
   position: absolute;
   left: 0; top: 20px;
   width: 8em; height: 8em;
-  transition: transform .25s ease, opacity .35s ease;
+  transition: transform .3s ease, opacity .35s ease;
   transform-style: preserve-3d;
   cursor: pointer;
   overflow: hidden;
+  box-shadow: 0 10px 24px rgba(0,0,0,.22);
 }
 .cover-item img.artwork {
   position: absolute;
   width: 8em; height: 8em;
   object-fit: cover;
   transition: opacity .5s ease;
+  /* Original iPod Cover Flow reflection below each cover */
+  -webkit-box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(70%, transparent), to(rgba(240,240,240,.2)));
 }
 /* Backside shown when the active cover is selected (rotated 180° in JS) */
 .cover-item .backside {
@@ -153,7 +157,9 @@ body {
   font-size: 16px;
   text-align: center;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  animation: fadeIn .35s ease;
 }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
 /* Detail */
 .detail { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 18px; text-align: center; }
