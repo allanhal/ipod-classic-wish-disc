@@ -128,7 +128,7 @@ function render() {
             ? `translate3d(${midpoint.x - 60}px, 4px, 20px) ${isSelected ? "rotateY(-180deg) translateY(25%) scale(0.96)" : ""}`
             : `translateX(${offset}px) scale(1.1) translateZ(-65px) rotateY(${i < selected ? "70deg" : "-70deg"})`;
           const inner = isActive && isSelected
-            ? `<div class="backside"><b>${x.title}</b><span>${x.artist}</span><span>${x.format} · ${x.genres.join(", ")}</span><a class="discogs" href="${x.discogs}" target="_blank" rel="noopener">Discogs ↗</a></div>`
+            ? `<div class="backside"><div class="backside-header"><b>${x.title}</b><span>${x.artist}</span></div><div class="backside-list">${x.genres.map((g, i) => `<span>${String(i + 1).padStart(2, "0")} — ${g}</span>`).join("")}<span>${x.format}</span><a class="discogs" href="${x.discogs}" target="_blank" rel="noopener">Discogs ↗</a></div></div>`
             : `<img class="artwork" src="${x.cover}" alt="${x.title}">`;
           return `<div class="cover-item" data-index="${i}" style="z-index: ${1 - Math.abs(i - selected)}; transform: ${transform}">${inner}</div>`;
         }).join("")}

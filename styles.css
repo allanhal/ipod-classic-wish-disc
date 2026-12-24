@@ -133,17 +133,26 @@ body {
   /* Original iPod Cover Flow reflection below each cover */
   -webkit-box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(70%, transparent), to(rgba(240,240,240,.2)));
 }
-/* Backside shown when the active cover is selected (rotated 180° in JS) */
+/* Backside — original: expanded panel (inset -28% -50% -38%), blue gradient header,
+   rotateY(180deg) so it reads correctly after the cover flips */
 .cover-item .backside {
-  position: absolute; inset: 0;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 6px; padding: 12px; text-align: center;
-  background: #fff;
-  font-size: 12px;
+  position: absolute; inset: -28% -50% -38%;
+  display: flex; flex-direction: column;
+  background: #fff; border: 1px solid #d3d3d3;
+  transform: rotateY(180deg);
+  overflow: hidden;
+  transition: opacity .5s ease;
 }
-.cover-item .backside b { font-size: 15px; }
-.cover-item .backside span { color: var(--muted); }
-.cover-item .backside .discogs { color: var(--accent); font-weight: 600; }
+.cover-item .backside .backside-header {
+  flex-shrink: 0; padding: 4px 8px;
+  background: linear-gradient(to bottom, #6585ad, #789ab3);
+  border-bottom: 1px solid #6d87a3;
+}
+.cover-item .backside .backside-header b { display: block; color: #fff; font-size: 16px; }
+.cover-item .backside .backside-header span { display: block; color: #fff; font-size: 14px; opacity: .85; }
+.cover-item .backside .backside-list { flex: 1; overflow: auto; padding: 6px 8px; }
+.cover-item .backside .backside-list span { display: block; padding: 4px 0; font-size: 14px; }
+.cover-item .backside .discogs { color: var(--accent); font-weight: 600; font-size: 14px; padding: 4px 0; }
 /* Bottom info: active album name + artist */
 .info-container {
   position: absolute;
