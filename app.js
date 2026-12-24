@@ -146,6 +146,12 @@ function render() {
           : `<div class="info-container"><h3>${list[selected].title}</h3><h3>${list[selected].artist}</h3></div>`}
       </div>`;
     bindCoverflow();
+    // Reference useScrollIntoView: keep the active SelectableList item visible
+    // (block: "nearest") after every backside render.
+    if (isSelected && !playing) {
+      const active = surface.querySelector(".backside-list .selected-track");
+      if (active) active.scrollIntoView({ block: "nearest" });
+    }
   }
 
   surface.querySelectorAll("[data-filter]").forEach(b => {
