@@ -182,6 +182,14 @@ function step(delta) {
   moveTo(selected + delta);
 }
 
+// Reference BacksideContent: while the cover is selected, scroll moves the
+// track list (SelectableList), not the cover. Shared by wheel, drag, and keyboard.
+function scrollBackside(dir) {
+  const max = filtered()[selected].genres.length - 1;
+  backsideIndex = Math.max(0, Math.min(backsideIndex + dir, max));
+  render();
+}
+
 // Scroll: accumulate wheel delta, step one item per ~40px (like the click-wheel threshold)
 function scrollBy(delta) {
   wheelAccum += delta;
@@ -190,8 +198,7 @@ function scrollBy(delta) {
   const dir = wheelAccum > 0 ? 1 : -1;
   wheelAccum = 0;
   if (isSelected && !playing) { // BacksideContent SelectableList: scroll moves the track, not the cover
-    backsideIndex = Math.max(0, Math.min(backsideIndex + dir, filtered()[selected].genres.length - 1));
-    render();
+    scrollBackside(dir);
   } else if (!isSelected && !playing) {
     step(dir);
   }
@@ -264,8 +271,8 @@ window.addEventListener("resize", render);
 
 // Keyboard: ↑/↓ or ←/→ scroll, Enter selects, Esc = Menu
 document.addEventListener("keydown", e => {
-  if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); step(1); }
-  if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+  if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); isSelected && !playing ? scrollBackside(1) : step(1); }
+  if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); isSelected && !playing ? scrollBackside(-1) : step(-1); }
   if (e.key === "Enter") { e.preventDefault(); selectCurrent(); }
   if (e.key === "Escape") { e.preventDefault(); menuBack(); }
 });
