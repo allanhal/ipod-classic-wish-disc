@@ -47,7 +47,7 @@ let scrollY = 0; // continuous vertical scroll (split)
 let isSelected = false; // active cover flipped to its backside (CoverFlow's selectedAlbum)
 let playing = false; // CoverFlow's playingAlbum: Select on the backside enters Now Playing
 let wheelAccum = 0;
-let lastWheelAt = 0, wheelBurst = 0; // reference VELOCITY_SKIP_THRESHOLDS: fast spin skips more
+let lastWheelAt = 0, wheelVelocity = 0, wheelDir = 0; // reference ClickWheel: EMA velocity (ticks/sec), reset on direction change / >250ms gap
 let letterTimer = null;
 let backsideIndex = 0; // reference BacksideContent's SelectableList activeIndex
 
@@ -191,22 +191,29 @@ function scrollBackside(dir, skip = 1) {
   render();
 }
 
-// Scroll: accumulate wheel delta, step per ~40px. Fast spin (events within
-// 250ms of each other, cf. VELOCITY_TIMEOUT_MS) skips: burst>=2 -> 3, >=4 -> 5, >=6 -> 8.
+// Scroll: accumulate wheel delta, step per ~40px. Reference ClickWheel velocity:
+// raw = 1000/dt (ticks/sec), smoothed (15*prev+raw)/16; reset on direction
+// change or gap > VELOCITY_TIMEOUT_MS (250). VELOCITY_SKIP_THRESHOLDS: 0->1, 6->3, 10->5, 14->8.
+function skipFromVelocity(v) {
+  return v >= 14 ? 8 : v >= 10 ? 5 : v >= 6 ? 3 : 1;
+}
 function scrollBy(delta) {
   const now = Date.now();
-  wheelBurst = (now - lastWheelAt < 250) ? wheelBurst + 1 : 1;
-  lastWheelAt = now;
+  const dir = delta > 0 ? 1 : -1;
+  const dt = now - lastWheelAt;
+  if (dir !== wheelDir || lastWheelAt === 0 || dt > 250) wheelVelocity = 0;
+  else if (dt > 0) wheelVelocity = (15 * wheelVelocity + 1000 / dt) / 16;
+  lastWheelAt = now; wheelDir = dir;
   wheelAccum += delta;
   if (Math.abs(delta) >= 120) showLetter();
   if (Math.abs(wheelAccum) < 40) return;
-  const dir = wheelAccum > 0 ? 1 : -1;
-  const skip = wheelBurst >= 6 ? 8 : wheelBurst >= 4 ? 5 : wheelBurst >= 2 ? 3 : 1;
+  const stepDir = wheelAccum > 0 ? 1 : -1;
+  const skip = skipFromVelocity(wheelVelocity);
   wheelAccum = 0;
   if (isSelected && !playing) { // BacksideContent SelectableList: scroll moves the track, not the cover
-    scrollBackside(dir, skip);
+    scrollBackside(stepDir, skip);
   } else if (!isSelected && !playing) {
-    step(dir, skip);
+    step(stepDir, skip);
   }
 }
 
