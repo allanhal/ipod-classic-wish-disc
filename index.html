@@ -3,43 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Wish Disc — iPod Classic</title>
+<title>Wish Disc — iPod Classic album browser</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<main class="stage">
-  <div class="ipod" id="ipod">
-    <div class="screen" id="screen" tabindex="0" aria-label="iPod Classic screen">
-      <div class="screen-scroll" id="screenScroll">
-        <!-- Views rendered by JS -->
-      </div>
-      <div class="screen-footer">
-        <span id="viewLabel">Albums</span>
-        <span id="positionLabel">1 / 12</span>
-      </div>
-    </div>
+<!-- No device hardware: this is the iPod Classic screen UI itself, filling the viewport -->
+<div class="lcd" id="lcd" tabindex="0" aria-label="iPod Classic album browser">
+  <header class="statusbar">
+    <span class="status-left">Wish Disc · <span id="viewLabel">Albums</span></span>
+    <span class="status-right"><span id="positionLabel">1 / 11</span> <span class="battery">▰</span></span>
+  </header>
 
-    <div class="wheel-wrap">
-      <div class="click-wheel" id="clickWheel" role="button" aria-label="Click wheel">
-        <div class="wheel-ring"></div>
-        <button class="wheel-center" id="wheelCenter" aria-label="Select">◉</button>
-        <div class="wheel-notch"></div>
-      </div>
-    </div>
+  <div class="surface" id="surface"><!-- Views rendered by JS --></div>
 
-    <div class="device-buttons">
-      <button id="backBtn" aria-label="Back">◀ Back</button>
-      <button id="selectBtn" aria-label="Select">Select</button>
-    </div>
-  </div>
+  <div id="letterIndicator" class="letter-indicator" aria-hidden="true"></div>
 
-  <section class="caption">
-    <h1>Wish Disc <span class="classic">iPod Classic</span></h1>
-    <p>Estou em busca dessas mídias. Scroll the wheel — or use mouse wheel, drag, or ↑ / ↓ — to browse the albums.</p>
-    <a href="https://www.instagram.com/allanhal/" target="_blank" rel="noopener">Instagram @allanhal</a>
-    <span class="hint">Center click opens the cover · Back returns to the list</span>
-  </section>
-</main>
+  <footer class="controls">
+    <button id="menuBtn">Menu</button>
+    <button id="prevBtn">◀ Prev</button>
+    <button id="selectBtn">Select</button>
+    <button id="nextBtn">Next ▶</button>
+  </footer>
+</div>
 
 <script src="app.js"></script>
 </body>

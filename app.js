@@ -34,190 +34,210 @@ const ALBUMS = [
     discogs: "https://www.discogs.com/release/12261925-The-Fevers-Meus-Momentos" },
 ];
 
-const screen = document.getElementById("screen");
-const scrollEl = document.getElementById("screenScroll");
+const lcd = document.getElementById("lcd");
+const surface = document.getElementById("surface");
 const viewLabel = document.getElementById("viewLabel");
 const positionLabel = document.getElementById("positionLabel");
-const wheel = document.getElementById("clickWheel");
-const wheelCenter = document.getElementById("wheelCenter");
-const wheelNotch = document.querySelector(".wheel-notch");
+const letterEl = document.getElementById("letterIndicator");
 
-let view = "list";           // "list" | "cover"
-let filter = "All";         // "All" | "Vinyl" | "CD"
-let scrollY = 0;           // continuous scroll, like the wheel
-let selected = 0;          // index within the filtered list
-let wheelAngle = 0;
+let view = "split"; // "split" | "coverflow" | "detail"
+let filter = "All";
+let selected = 0;
+let scrollY = 0; // continuous vertical scroll (split)
+let scrollX = 0; // continuous horizontal scroll (coverflow)
+let wheelAccum = 0;
+let letterTimer = null;
 
 const ROW_H = 56;
-const HEADER_H = 74; // list header + filter row
+const HEADER_H = 86;
+const COVER_SPACING = 194; // cover width 180 + gap 14
 
 function filtered() {
   return filter === "All" ? ALBUMS : ALBUMS.filter(a => a.format === filter);
 }
-
-function clampScroll() {
-  const max = Math.max(0, filtered().length * ROW_H - (screen.clientHeight - 34 - HEADER_H));
+function clampSelected() {
+  selected = Math.max(0, Math.min(selected, filtered().length - 1));
+}
+function clampScrollY() {
+  const max = Math.max(0, filtered().length * ROW_H - (lcd.clientHeight - 60 - HEADER_H));
   scrollY = Math.min(Math.max(scrollY, 0), max);
+}
+function clampScrollX() {
+  const max = Math.max(0, (filtered().length - 1) * COVER_SPACING);
+  scrollX = Math.min(Math.max(scrollX, 0), max);
+}
+
+// Fast-scroll letter indicator (Apple's accelerated scrolling)
+function showLetter() {
+  const a = filtered()[selected];
+  if (!a) return;
+  letterEl.textContent = a.artist.charAt(0).toUpperCase();
+  letterEl.classList.add("show");
+  clearTimeout(letterTimer);
+  letterTimer = setTimeout(() => letterEl.classList.remove("show"), 650);
 }
 
 function render() {
+  clampSelected();
   const list = filtered();
-  selected = Math.min(selected, Math.max(0, list.length - 1));
 
-  if (view === "list") {
-    viewLabel.textContent = filter === "All" ? "Albums" : filter;
+  if (view === "split") {
+    viewLabel.textContent = "Albums";
     positionLabel.textContent = `${selected + 1} / ${list.length}`;
-    const rows = list.map((a, i) => `
-      <div class="row ${i === selected ? "selected" : ""}" data-index="${i}">
-        <img class="thumb" src="${a.cover}" alt="${a.title}">
-        <div class="meta"><b>${a.artist}</b><span>${a.title}</span></div>
-        <span class="format">${a.format.toUpperCase()}</span>
-      </div>`).join("");
-
-    scrollEl.innerHTML = `
-      <div class="view-list">
-        <h2>Wish Disc — ${filter === "All" ? "All Albums" : filter}</h2>
-        <div class="filter-row">
-          ${["All", "Vinyl", "CD"].map(f => `<button class="${f === filter ? "active" : ""}" data-filter="${f}">${f}</button>`).join("")}
+    const a = list[selected];
+    surface.innerHTML = `
+      <div class="split">
+        <div class="split-list">
+          <div class="split-head">
+            <h2>Wish Disc — ${filter === "All" ? "All Albums" : filter}</h2>
+            <div class="filter-row">
+              ${["All","Vinyl","CD"].map(f => `<button class="${f===filter?"active":""}" data-filter="${f}">${f}</button>`).join("")}
+            </div>
+          </div>
+          <div class="list-scroll" id="listScroll">
+            ${list.map((x,i) => `<div class="row ${i===selected?"selected":""}" data-index="${i}">
+              <img class="thumb" src="${x.cover}" alt="${x.title}">
+              <div class="meta"><b>${x.artist}</b><span>${x.title}</span></div>
+              <span class="format">${x.format.toUpperCase()}</span>
+            </div>`).join("")}
+          </div>
         </div>
-        ${rows}
+        <div class="split-art">
+          <img src="${a.cover}" alt="${a.title}">
+          <div class="art-caption"><b>${a.title}</b><span>${a.artist}</span></div>
+        </div>
       </div>`;
-    scrollEl.style.transform = `translateY(${scrollY * -1}px)`;
-    // Keep selection visible: if the selected row is scrolled off, the scroll follows it
-    // (handled in moveTo).
+    document.getElementById("listScroll").style.transform = `translateY(${scrollY * -1}px)`;
+    bindSplit();
+  } else if (view === "coverflow") {
+    viewLabel.textContent = "Cover Flow";
+    positionLabel.textContent = `${selected + 1} / ${list.length}`;
+    surface.innerHTML = `
+      <div class="coverflow">
+        <div class="coverflow-head">Cover Flow</div>
+        <div class="flow-track" id="flowTrack">
+          ${list.map((x,i) => `<div class="flow-item ${i===selected?"selected":""}" data-index="${i}">
+            <img src="${x.cover}" alt="${x.title}">
+            <b>${x.title}</b><span>${x.artist}</span>
+          </div>`).join("")}
+        </div>
+      </div>`;
+    // Position the track so the selected cover is centered (like tvillarete's midpoint offset)
+    const track = document.getElementById("flowTrack");
+    const centerX = (lcd.clientWidth / 2) - (180 / 2);
+    track.style.transform = `translateX(${centerX - scrollX}px)`;
+    bindCoverflow();
   } else {
     const a = list[selected];
-    if (!a) return;
-    viewLabel.textContent = "Cover";
+    viewLabel.textContent = "Album";
     positionLabel.textContent = `${selected + 1} / ${list.length}`;
-    scrollEl.innerHTML = `
-      <div class="view-cover">
+    surface.innerHTML = `
+      <div class="detail">
         <img class="cover" src="${a.cover}" alt="${a.title}">
         <h2>${a.title}</h2>
         <p class="artist">${a.artist}</p>
-        <div class="badges">
-          <span>${a.format}</span>
-          ${a.genres.map(g => `<span>${g}</span>`).join("")}
-        </div>
+        <div class="badges"><span>${a.format}</span>${a.genres.map(g=>`<span>${g}</span>`).join("")}</div>
         <a class="discogs" href="${a.discogs}" target="_blank" rel="noopener">View on Discogs ↗</a>
-        <div class="nav">
-          <button id="prevBtn">◀ Prev</button>
-          <button id="nextBtn">Next ▶</button>
-        </div>
       </div>`;
-    scrollEl.style.transform = "";
   }
 
-  // Bind row/filter/nav clicks
-  scrollEl.querySelectorAll(".row").forEach(r => {
+  surface.querySelectorAll("[data-filter]").forEach(b => {
+    b.addEventListener("click", () => { filter = b.dataset.filter; selected = 0; scrollY = 0; scrollX = 0; render(); });
+  });
+}
+
+function bindSplit() {
+  surface.querySelectorAll(".row").forEach(r => {
     r.addEventListener("click", () => moveTo(+r.dataset.index));
   });
-  scrollEl.querySelectorAll("[data-filter]").forEach(b => {
-    b.addEventListener("click", () => { filter = b.dataset.filter; selected = 0; scrollY = 0; render(); });
+}
+function bindCoverflow() {
+  surface.querySelectorAll(".flow-item").forEach(el => {
+    el.addEventListener("click", () => {
+      const idx = +el.dataset.index;
+      if (idx === selected) {
+        view = "detail"; render();
+      } else {
+        selected = idx; scrollX = selected * COVER_SPACING; render();
+      }
+    });
   });
-  const prev = document.getElementById("prevBtn");
-  const next = document.getElementById("nextBtn");
-  if (prev) prev.addEventListener("click", () => step(-1, true));
-  if (next) next.addEventListener("click", () => step(1, true));
 }
 
-// Move selection by one step, scrolling the list to keep the selected row in view
 function moveTo(index) {
-  const list = filtered();
-  selected = Math.max(0, Math.min(index, list.length - 1));
-  scrollY = selected * ROW_H - (screen.clientHeight - 34 - HEADER_H) / 2 + ROW_H / 2;
-  clampScroll();
+  selected = Math.max(0, Math.min(index, filtered().length - 1));
+  if (view === "split") {
+    scrollY = selected * ROW_H - (lcd.clientHeight - 60 - HEADER_H) / 2 + ROW_H / 2;
+    clampScrollY();
+  } else if (view === "coverflow") {
+    scrollX = selected * COVER_SPACING;
+    clampScrollX();
+  }
   render();
 }
-
-function step(delta, stayInCover = false) {
-  if (view === "list") {
-    moveTo(selected + delta);
-  } else if (stayInCover) {
-    moveTo(selected + delta); // re-renders cover with new selection
-  }
+function step(delta) {
+  if (view === "detail") moveTo(selected + delta);
+  else moveTo(selected + delta);
 }
 
-// Wheel scrolling: one row per ~40px of wheel delta, with a smooth scroll
-let wheelAccum = 0;
+// Scroll: accumulate wheel delta, step one item per ~40px (like the click-wheel threshold)
 function scrollBy(delta) {
   wheelAccum += delta;
-  wheelAngle += delta * 0.12;
-  wheelNotch.style.transform = `translateX(-50%) rotate(${wheelAngle}deg)`;
-  if (view !== "list") return;
+  if (Math.abs(delta) >= 120) showLetter();
+  if (view === "detail") return;
   if (Math.abs(wheelAccum) < 40) return;
   const dir = wheelAccum > 0 ? 1 : -1;
   wheelAccum = 0;
-  moveTo(selected + dir);
+  step(dir);
 }
 
-screen.addEventListener("wheel", e => {
-  e.preventDefault();
-  scrollBy(e.deltaY);
-}, { passive: false });
-
-wheel.addEventListener("wheel", e => {
-  e.preventDefault();
-  scrollBy(e.deltaY);
-}, { passive: false });
-
-// Drag on the screen / wheel: vertical drag = scroll
-let dragging = false, dragStartY = 0, dragStartScroll = 0;
-function startDrag(y) {
+// Drag: vertical in split, horizontal in coverflow — continuous scroll, snap on release
+let dragging = false, dragStart = 0, dragStartScroll = 0;
+function startDrag(x, y) {
   dragging = true;
-  dragStartY = y;
-  dragStartScroll = scrollY;
-  wheel.classList.add("dragging");
+  dragStart = view === "coverflow" ? x : y;
+  dragStartScroll = view === "coverflow" ? scrollX : scrollY;
 }
-function dragMove(y) {
-  if (!dragging || view !== "list") return;
-  const dy = y - dragStartY;
-  scrollY = dragStartScroll - dy; // drag down = scroll up, like a finger on the wheel
-  clampScroll();
-  selected = Math.round(scrollY / ROW_H);
-  scrollEl.style.transform = `translateY(${scrollY * -1}px)`;
-  positionLabel.textContent = `${selected + 1} / ${filtered().length}`;
-  // Mark the row nearest the scroll position as selected (re-render only on release)
+function dragMove(x, y) {
+  if (!dragging || view === "detail") return;
+  const d = (view === "coverflow" ? x : y) - dragStart;
+  if (view === "coverflow") { scrollX = dragStartScroll - d; clampScrollX(); selected = Math.round(scrollX / COVER_SPACING); }
+  else { scrollY = dragStartScroll - d; clampScrollY(); selected = Math.round(scrollY / ROW_H); }
+  if (Math.abs(d) > 120) showLetter();
+  render();
 }
 function endDrag() {
   if (!dragging) return;
   dragging = false;
-  wheel.classList.remove("dragging");
   moveTo(selected);
 }
 
-screen.addEventListener("pointerdown", e => startDrag(e.clientY));
-screen.addEventListener("pointermove", e => dragMove(e.clientY));
-screen.addEventListener("pointerup", endDrag);
-wheel.addEventListener("pointerdown", e => startDrag(e.clientY));
-wheel.addEventListener("pointermove", e => dragMove(e.clientY));
-wheel.addEventListener("pointerup", endDrag);
+lcd.addEventListener("wheel", e => { e.preventDefault(); scrollBy(e.deltaY); }, { passive: false });
+lcd.addEventListener("pointerdown", e => startDrag(e.clientX, e.clientY));
+lcd.addEventListener("pointermove", e => dragMove(e.clientX, e.clientY));
+lcd.addEventListener("pointerup", endDrag);
 
-// Center click / Select: open cover, or go back if already in cover
+// Controls: Menu = back one level, Select = open / flip, Prev/Next = step
 function selectCurrent() {
-  if (view === "list") {
-    view = "cover";
-    render();
-  } else {
-    view = "list";
-    render();
-  }
+  if (view === "split") { view = "coverflow"; render(); }
+  else if (view === "coverflow") { view = "detail"; render(); }
+  else { view = "coverflow"; render(); }
 }
-wheelCenter.addEventListener("click", selectCurrent);
+function menuBack() {
+  if (view === "detail") { view = "coverflow"; render(); }
+  else if (view === "coverflow") { view = "split"; render(); }
+}
+document.getElementById("menuBtn").addEventListener("click", menuBack);
+document.getElementById("prevBtn").addEventListener("click", () => step(-1));
+document.getElementById("nextBtn").addEventListener("click", () => step(1));
 document.getElementById("selectBtn").addEventListener("click", selectCurrent);
 
-document.getElementById("backBtn").addEventListener("click", () => {
-  if (view === "cover") { view = "list"; render(); }
-});
-
-// Keyboard: classic iPod behaviour
+// Keyboard: ↑/↓ or ←/→ scroll, Enter selects, Esc = Menu
 document.addEventListener("keydown", e => {
-  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-    e.preventDefault();
-    step(e.key === "ArrowDown" ? 1 : -1);
-  }
+  if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); step(1); }
+  if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
   if (e.key === "Enter") { e.preventDefault(); selectCurrent(); }
-  if (e.key === "Escape" && view === "cover") { view = "list"; render(); }
+  if (e.key === "Escape") { e.preventDefault(); menuBack(); }
 });
 
 render();
