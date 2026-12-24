@@ -116,7 +116,8 @@ function render() {
   } else {
     // Cover Flow — faithful port: covers are absolute, active cover centered at
     // translate3d(midpoint.x - 60, 4px, 20px); sides scale(1.1) translateZ(-65px) rotateY(±70°)
-    viewLabel.textContent = "Cover Flow";
+    // Reference: setHeaderTitle("Now Playing") on play, "Cover Flow" on Menu
+    viewLabel.textContent = playing ? "Now Playing" : "Cover Flow";
     positionLabel.textContent = `${selected + 1} / ${list.length}`;
     const midpoint = { x: lcd.clientWidth / 2, y: lcd.clientHeight / 2 };
     surface.innerHTML = `
@@ -226,7 +227,9 @@ function selectCurrent() {
   else if (!playing) { playing = true; render(); } // Select on the backside = BacksideContent's centerclick -> Now Playing
 }
 function menuBack() {
-  if (playing) { playing = false; isSelected = false; render(); } // reference: Menu from playing clears playing, then selection
+  // Reference handleMenuClick: playing -> clear playing only (selected stays, backside returns);
+  // a second Menu clears selection. Never clear both in one step.
+  if (playing) { playing = false; render(); }
   else if (isSelected) { isSelected = false; render(); } // unselect: flip back to the front cover
   else if (view === "coverflow") { view = "split"; render(); }
   else { view = "coverflow"; render(); } // from the split list, Menu returns to Cover Flow
