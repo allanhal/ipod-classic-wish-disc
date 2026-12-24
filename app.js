@@ -236,9 +236,21 @@ function scrollBy(delta) {
   }
 }
 
-// Drag: discrete stepping — Cover Flow advances one cover per ~70px drag,
-// split list scrolls continuously and snaps on release
+// Drag: discrete stepping — one tick per ~40px drag, with the same velocity
+// skip as the wheel (reference ClickWheel.handlePan: EMA 1000/dt, reset on
+// direction change or >250ms gap, VELOCITY_SKIP_THRESHOLDS), not a fixed 1 step.
 let dragging = false, dragStart = 0, dragStartScroll = 0, dragDist = 0;
+let dragLastAt = 0, dragVelocity = 0, dragDir = 0;
+function dragStep(dir) {
+  const now = Date.now();
+  const dt = now - dragLastAt;
+  if (dir !== dragDir || dragLastAt === 0 || dt > 250) dragVelocity = 0;
+  else if (dt > 0) dragVelocity = (15 * dragVelocity + 1000 / dt) / 16;
+  dragLastAt = now; dragDir = dir;
+  const skip = skipFromVelocity(dragVelocity);
+  if (isSelected && !playing) scrollBackside(dir, skip);
+  else step(dir, skip);
+}
 function startDrag(x, y, target) {
   if (target && target.closest && target.closest("button")) return; // let buttons click normally
   dragging = true; dragDist = 0;
@@ -251,14 +263,15 @@ function dragMove(x, y) {
   dragDist = Math.max(dragDist, Math.abs(d));
   if (view === "coverflow" && isSelected && !playing) { // backside track drag
     if (Math.abs(d) > 40) {
-      backsideIndex = Math.max(0, Math.min(backsideIndex + (d > 0 ? -1 : 1), filtered()[selected].genres.length - 1));
-      dragStart = x; render();
+      const dir = d > 0 ? -1 : 1; // drag right = backward, drag left = forward
+      dragStep(dir);
+      dragStart = x;
     }
     return;
   }
   if (isSelected) return;
   if (view === "coverflow") {
-    if (Math.abs(d) > 40) { step(d > 0 ? -1 : 1); dragStart = view === "coverflow" ? x : y; }
+    if (Math.abs(d) > 40) { dragStep(d > 0 ? -1 : 1); dragStart = view === "coverflow" ? x : y; }
     if (Math.abs(d) > 120) showLetter();
   } else {
     scrollY = dragStartScroll - d; clampScrollY();
@@ -272,6 +285,7 @@ function endDrag() {
   // direction when a pan/wheel press ends, so a later slow spin can't inherit
   // a stale fast-spin velocity (and any accumulated wheel delta is discarded).
   wheelVelocity = 0; lastWheelAt = 0; wheelDir = 0; wheelAccum = 0;
+  dragVelocity = 0; dragLastAt = 0; dragDir = 0;
   if (!dragging) return;
   dragging = false;
   if (view === "split") moveTo(selected);
