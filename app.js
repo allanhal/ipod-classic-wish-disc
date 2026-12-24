@@ -150,6 +150,7 @@ function bindSplit() {
 function bindCoverflow() {
   surface.querySelectorAll(".cover-item").forEach(el => {
     el.addEventListener("click", () => {
+      if (dragDist > 30) { dragDist = 0; return; } // a drag, not a tap
       const idx = +el.dataset.index;
       if (idx === selected) { selectCurrent(); }
       else { selected = idx; isSelected = false; render(); }
@@ -183,15 +184,17 @@ function scrollBy(delta) {
 
 // Drag: discrete stepping — Cover Flow advances one cover per ~70px drag,
 // split list scrolls continuously and snaps on release
-let dragging = false, dragStart = 0, dragStartScroll = 0;
-function startDrag(x, y) {
-  dragging = true;
+let dragging = false, dragStart = 0, dragStartScroll = 0, dragDist = 0;
+function startDrag(x, y, target) {
+  if (target && target.closest && target.closest("button")) return; // let buttons click normally
+  dragging = true; dragDist = 0;
   dragStart = view === "coverflow" ? x : y;
   dragStartScroll = scrollY;
 }
 function dragMove(x, y) {
   if (!dragging || isSelected) return;
   const d = (view === "coverflow" ? x : y) - dragStart;
+  dragDist = Math.max(dragDist, Math.abs(d));
   if (view === "coverflow") {
     if (Math.abs(d) > 70) { step(d > 0 ? -1 : 1); dragStart = view === "coverflow" ? x : y; }
     if (Math.abs(d) > 120) showLetter();
@@ -209,7 +212,7 @@ function endDrag() {
 }
 
 lcd.addEventListener("wheel", e => { e.preventDefault(); scrollBy(e.deltaY); }, { passive: false });
-lcd.addEventListener("pointerdown", e => startDrag(e.clientX, e.clientY));
+lcd.addEventListener("pointerdown", e => startDrag(e.clientX, e.clientY, e.target));
 lcd.addEventListener("pointermove", e => dragMove(e.clientX, e.clientY));
 lcd.addEventListener("pointerup", endDrag);
 
