@@ -196,7 +196,7 @@ function dragMove(x, y) {
   const d = (view === "coverflow" ? x : y) - dragStart;
   dragDist = Math.max(dragDist, Math.abs(d));
   if (view === "coverflow") {
-    if (Math.abs(d) > 70) { step(d > 0 ? -1 : 1); dragStart = view === "coverflow" ? x : y; }
+    if (Math.abs(d) > 40) { step(d > 0 ? -1 : 1); dragStart = view === "coverflow" ? x : y; }
     if (Math.abs(d) > 120) showLetter();
   } else {
     scrollY = dragStartScroll - d; clampScrollY();
