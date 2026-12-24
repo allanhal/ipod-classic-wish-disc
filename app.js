@@ -40,7 +40,7 @@ const viewLabel = document.getElementById("viewLabel");
 const positionLabel = document.getElementById("positionLabel");
 const letterEl = document.getElementById("letterIndicator");
 
-let view = "split"; // "split" | "coverflow" | "detail"
+let view = "coverflow"; // "split" | "coverflow" | "detail" — Cover Flow is the home view
 let filter = "All";
 let selected = 0;
 let scrollY = 0; // continuous vertical scroll (split)
@@ -226,6 +226,7 @@ function selectCurrent() {
 function menuBack() {
   if (view === "detail") { view = "coverflow"; render(); }
   else if (view === "coverflow") { view = "split"; render(); }
+  else { view = "coverflow"; render(); } // from the split list, Menu returns to Cover Flow
 }
 document.getElementById("menuBtn").addEventListener("click", menuBack);
 document.getElementById("prevBtn").addEventListener("click", () => step(-1));
