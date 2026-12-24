@@ -1,0 +1,216 @@
+/* Wish Disc — iPod Classic recreation */
+:root {
+  --ipod-w: 340px;
+  --screen-h: 340px;
+  --row-h: 56px;
+  --ipod-bg: #f3f3f2;
+  --screen-bg: #ffffff;
+  --ink: #111;
+  --accent: #0078d7;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(to bottom, #171717, #252525 55%, #171717);
+  color: #fff;
+  font-family: Helvetica, Arial, sans-serif;
+}
+
+.stage {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto auto;
+  place-items: center;
+  gap: 18px;
+  padding: 24px 12px;
+}
+
+/* The device */
+.ipod {
+  width: var(--ipod-w);
+  border-radius: 28px;
+  background: linear-gradient(135deg, #fff, #e6e6e6 60%, #d9d9d9);
+  box-shadow: 0 18px 45px rgba(0,0,0,.65), inset 0 0 0 1px #c9c9c9;
+  padding: 14px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* LCD screen */
+.screen {
+  width: calc(var(--ipod-w) - 28px);
+  height: var(--screen-h);
+  background: var(--screen-bg);
+  border: 1px solid #d8d8d8;
+  border-radius: 6px;
+  overflow: hidden;
+  color: var(--ink);
+  position: relative;
+  cursor: pointer;
+  outline: none;
+  touch-action: none;
+}
+.screen:focus-visible { box-shadow: 0 0 0 3px rgba(0,120,215,.55); }
+
+.screen-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transition: transform .18s ease;
+}
+
+.screen-footer {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 10px;
+  font-size: 12px;
+  color: #555;
+  background: rgba(255,255,255,.9);
+  border-top: 1px solid #e5e5e5;
+}
+
+/* List view */
+.view-list { padding: 10px 0 34px; }
+.view-list h2 {
+  margin: 4px 12px 10px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.filter-row {
+  display: flex; gap: 6px; padding: 0 12px 10px;
+}
+.filter-row button {
+  border: 1px solid #ccc; background: #f6f6f6;
+  border-radius: 999px; padding: 4px 10px; font-size: 12px;
+  cursor: pointer;
+}
+.filter-row button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.row {
+  height: var(--row-h);
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 12px;
+  cursor: pointer;
+  background: transparent;
+}
+.row.selected { background: #111; color: #fff; }
+.row .thumb {
+  width: 42px; height: 42px; flex: 0 0 auto;
+  border-radius: 3px; object-fit: cover;
+  background: #ddd;
+}
+.row .meta { min-width: 0; }
+.row .meta b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; }
+.row .meta span { display: block; font-size: 12px; opacity: .75; white-space: nowrap; overflow: hidden; }
+.row .format {
+  margin-left: auto; font-size: 11px; font-weight: 700; letter-spacing: .08em;
+}
+
+/* Cover view */
+.view-cover {
+  padding: 16px 14px 34px;
+  text-align: center;
+}
+.view-cover .cover {
+  width: 170px; height: 170px;
+  margin: 0 auto 10px;
+  border: 1px solid #ddd; border-radius: 4px;
+  object-fit: cover;
+  box-shadow: 0 4px 12px rgba(0,0,0,.15);
+}
+.view-cover h2 { margin: 0; font-size: 20px; }
+.view-cover .artist { font-size: 14px; color: #666; margin-bottom: 8px; }
+.badges {
+  display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;
+}
+.badges span {
+  border: 1px solid #ccc; border-radius: 999px;
+  padding: 3px 8px; font-size: 11px; background: #f7f7f7;
+}
+.view-cover .discogs {
+  display: inline-block; margin-top: 6px;
+  color: var(--accent); font-size: 13px; font-weight: 600; text-decoration: none;
+}
+.view-cover .nav {
+  margin-top: 12px; display: flex; justify-content: center; gap: 10px;
+}
+.view-cover .nav button {
+  border: 1px solid #bbb; background: #fff; border-radius: 999px;
+  padding: 6px 12px; font-size: 13px; cursor: pointer;
+}
+
+/* Click wheel */
+.wheel-wrap { margin-top: 16px; }
+.click-wheel {
+  position: relative;
+  width: 150px; height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f8f8f8 0 38%, #e3e3e3 39%, #d4d4d4 100%);
+  box-shadow: inset 0 0 0 1px #bdbdbd, 0 4px 10px rgba(0,0,0,.12);
+  cursor: grab;
+  touch-action: none;
+}
+.click-wheel.dragging { cursor: grabbing; }
+.wheel-ring {
+  position: absolute; inset: 8px;
+  border-radius: 50%;
+  border: 1px solid #c8c8c8;
+  background: radial-gradient(circle at 50% 45%, #f2f2f2, #e0e0e0 70%);
+}
+.wheel-notch {
+  position: absolute; left: 50%; top: 6px;
+  width: 4px; height: 14px; border-radius: 999px;
+  background: #8a8a8a; transform: translateX(-50%);
+  transform-origin: 50% 75px;
+  transition: transform .2s ease;
+}
+.wheel-center {
+  position: absolute; left: 50%; top: 50%;
+  width: 64px; height: 64px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid #c4c4c4;
+  background: radial-gradient(circle, #fdfdfd, #e8e8e8);
+  color: #777; font-size: 20px;
+  cursor: pointer;
+}
+.wheel-center:active { background: #e2e2e2; }
+
+.device-buttons {
+  width: 100%; display: flex; justify-content: space-between;
+  padding: 8px 8px 0;
+  font-size: 12px; color: #888;
+}
+.device-buttons button {
+  background: none; border: 0; color: inherit;
+  font: inherit; cursor: pointer; padding: 4px 8px;
+}
+
+/* Caption */
+.caption { text-align: center; max-width: 560px; }
+.caption h1 { margin: 0 0 6px; font-size: 28px; }
+.caption .classic {
+  color: #f59e0b; display: inline-block; margin-left: 8px;
+}
+.caption p { color: #d6d6d6; margin: 0 0 8px; }
+.caption a { color: #f59e0b; font-weight: 600; }
+.caption .hint { display: block; margin-top: 8px; color: #9a9a9a; font-size: 13px; }
+
+/* Mobile: fit the phone, keep the wheel touchable */
+@media (max-width: 560px) {
+  :root { --ipod-w: min(340px, 92vw); --screen-h: 320px; }
+  .stage { padding: 16px 8px; gap: 12px; }
+  .ipod { padding: 12px 12px 14px; border-radius: 24px; }
+  .click-wheel { width: 140px; height: 140px; }
+  .wheel-center { width: 62px; height: 62px; }
+  .wheel-notch { top: 6px; height: 12px; }
+  .caption h1 { font-size: 24px; }
+  .caption p, .caption .hint { font-size: 14px; }
+}
