@@ -138,7 +138,7 @@ function render() {
           const inner = isActive && isSelected && !playing
             ? `<div class="backside"><div class="backside-header"><b>${x.title}</b><span>${x.artist}</span></div><div class="backside-list">${x.genres.map((g, i) => `<span class="${i === backsideIndex ? "selected-track" : ""}" data-track="${i}">${String(i + 1).padStart(2, "0")} — ${g}</span>`).join("")}<span>${x.format}</span><a class="discogs" href="${x.discogs}" target="_blank" rel="noopener">Discogs ↗</a></div></div>`
             : `<img class="artwork" src="${x.cover}" alt="${x.title}">`;
-          return `<div class="cover-item${isActive ? " selected" : ""}${isPlaying ? " playing" : ""}" data-index="${i}" style="z-index: ${1 - Math.abs(i - selected)}; ${playing && !isActive ? "opacity: 0;" : ""} transform: ${transform}">${inner}</div>`;
+          return `<div class="cover-item${isActive ? " selected" : ""}${isPlaying ? " playing" : ""}${isActive && isSelected ? " flipped" : ""}" data-index="${i}" style="z-index: ${1 - Math.abs(i - selected)}; ${playing && !isActive ? "opacity: 0;" : ""} transform: ${transform}">${inner}</div>`;
         }).join("")}
         ${playing
           ? `<div class="now-playing"><div class="np-meta"><div class="np-artwork"><img src="${list[selected].cover}" alt="${list[selected].title} album artwork"></div><div class="np-info"><div class="np-title">${list[selected].title}</div><div class="np-sub">${list[selected].artist}</div><div class="np-sub">${list[selected].format}</div></div></div></div>`

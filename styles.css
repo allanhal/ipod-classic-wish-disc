@@ -121,14 +121,19 @@ body {
   /* Reference: covers start at the container's top (padding-top: 20px) */
   top: 0;
   width: 8em; height: 8em;
-  transition: transform .3s ease, opacity .35s ease;
+  /* Reference Container: transition 0.25s; -webkit-box-reflect on the container, not the Artwork */
+  transition: transform .25s ease, opacity .35s ease;
   transform-style: preserve-3d;
   cursor: pointer;
   /* overflow must stay visible so the expanded backside panel is not clipped */
   box-shadow: 0 10px 24px rgba(0,0,0,.22);
+  -webkit-box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(70%, transparent), to(rgba(240,240,240,.2)));
 }
-.cover-item.selected { transition: transform .5s ease, opacity .35s ease; -webkit-box-reflect: none; }
-.cover-item.selected img.artwork { opacity: 0; }
+/* Reference: active cover transition 0.3s */
+.cover-item.selected { transition: transform .3s ease, opacity .35s ease; }
+/* Reference: selected (flipped) cover transition 0.5s and no reflection */
+.cover-item.flipped { transition: transform .5s ease, opacity .35s ease; -webkit-box-reflect: none; }
+.cover-item.flipped img.artwork { opacity: 0; }
 /* Reference: when playing, Artwork opacity returns to 1 (selected && playing) */
 .cover-item.playing img.artwork { opacity: 1; }
 .cover-item.playing { -webkit-box-reflect: none; }
@@ -137,8 +142,6 @@ body {
   width: 8em; height: 8em;
   object-fit: cover;
   transition: opacity .5s ease;
-  /* Original iPod Cover Flow reflection below each cover */
-  -webkit-box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(70%, transparent), to(rgba(240,240,240,.2)));
 }
 /* Backside — original: expanded panel (inset -28% -50% -38%), blue gradient header,
    rotateY(180deg) so it reads correctly after the cover flips */
