@@ -130,7 +130,7 @@ function render() {
           const inner = isActive && isSelected
             ? `<div class="backside"><div class="backside-header"><b>${x.title}</b><span>${x.artist}</span></div><div class="backside-list">${x.genres.map((g, i) => `<span>${String(i + 1).padStart(2, "0")} — ${g}</span>`).join("")}<span>${x.format}</span><a class="discogs" href="${x.discogs}" target="_blank" rel="noopener">Discogs ↗</a></div></div>`
             : `<img class="artwork" src="${x.cover}" alt="${x.title}">`;
-          return `<div class="cover-item" data-index="${i}" style="z-index: ${1 - Math.abs(i - selected)}; transform: ${transform}">${inner}</div>`;
+          return `<div class="cover-item${isActive ? " selected" : ""}" data-index="${i}" style="z-index: ${1 - Math.abs(i - selected)}; transform: ${transform}">${inner}</div>`;
         }).join("")}
         <div class="info-container"><h3>${list[selected].title}</h3><h3>${list[selected].artist}</h3></div>
       </div>`;

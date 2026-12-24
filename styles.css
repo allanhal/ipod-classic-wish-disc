@@ -125,6 +125,7 @@ body {
   overflow: hidden;
   box-shadow: 0 10px 24px rgba(0,0,0,.22);
 }
+.cover-item.selected { transition: transform .5s ease, opacity .35s ease; }
 .cover-item img.artwork {
   position: absolute;
   width: 8em; height: 8em;
