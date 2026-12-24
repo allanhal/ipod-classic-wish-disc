@@ -177,10 +177,10 @@ function bindCoverflow() {
         render();
         return;
       }
-      const idx = +el.dataset.index;
-      // Reference: only the active cover responds to a center click
-      // (selectAlbum uses activeIndex only); side covers change only via scroll.
-      if (idx === selected) { selectCurrent(); }
+      // Reference: centerclick is global — selectAlbum() always selects
+      // activeIndex (not the clicked cover), and BacksideContent.handleSelect
+      // always plays when selected. Side covers change only via scroll.
+      selectCurrent();
     });
   });
 }
