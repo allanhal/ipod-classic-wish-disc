@@ -278,8 +278,10 @@ function menuBack() {
   else { view = "coverflow"; render(); } // from the split list, Menu returns to Cover Flow
 }
 document.getElementById("menuBtn").addEventListener("click", menuBack);
-document.getElementById("prevBtn").addEventListener("click", () => step(-1));
-document.getElementById("nextBtn").addEventListener("click", () => step(1));
+// Prev/Next match keyboard arrows: while the backside is shown they move the
+// track list (reference SelectableList), not the cover — step() blocks there.
+document.getElementById("prevBtn").addEventListener("click", () => isSelected && !playing ? scrollBackside(-1) : step(-1));
+document.getElementById("nextBtn").addEventListener("click", () => isSelected && !playing ? scrollBackside(1) : step(1));
 document.getElementById("selectBtn").addEventListener("click", selectCurrent);
 
 // Recompute the midpoint on resize (phones / window resize), otherwise the
