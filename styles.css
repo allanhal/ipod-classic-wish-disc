@@ -109,7 +109,6 @@ body {
 .coverflow-container {
   position: relative;
   height: 100%;
-  padding-top: 20px;
   perspective: 500px;
   /* Covers scale with the screen like the original (8em), bigger on phones */
   font-size: clamp(16px, 4.2vw, 22px);
