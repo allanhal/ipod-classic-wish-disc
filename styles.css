@@ -158,8 +158,8 @@ body {
   background: linear-gradient(to bottom, #6585ad, #789ab3);
   border-bottom: 1px solid #6d87a3;
 }
-.cover-item .backside .backside-header b { display: block; color: #fff; font-size: 16px; }
-.cover-item .backside .backside-header span { display: block; color: #fff; font-size: 14px; opacity: .85; }
+.cover-item .backside .backside-header b { display: block; color: #fff; font-size: 16px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; word-break: break-word; }
+.cover-item .backside .backside-header span { display: block; color: #fff; font-size: 14px; opacity: .85; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; word-break: break-word; }
 .cover-item .backside .backside-list { flex: 1; overflow: auto; padding: 6px 8px; }
 .cover-item .backside .backside-list span { display: flex; align-items: center; padding: 6px 8px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cover-item .backside .backside-list span.selected-track { background: linear-gradient(rgb(60, 184, 255) 0%, rgb(52, 122, 181) 100%); color: #fff; }
