@@ -155,6 +155,7 @@ body {
 .cover-item .backside .backside-header span { display: block; color: #fff; font-size: 14px; opacity: .85; }
 .cover-item .backside .backside-list { flex: 1; overflow: auto; padding: 6px 8px; }
 .cover-item .backside .backside-list span { display: block; padding: 4px 0; font-size: 14px; }
+.cover-item .backside .backside-list span.selected-track { background: #111; color: #fff; }
 .cover-item .backside .discogs { color: var(--accent); font-weight: 600; font-size: 14px; padding: 4px 0; }
 /* Now Playing (reference: NowPlayingContainer inset: 20px 0 0, z-index: 1;
    MetadataContainer: flex, height 70%, perspective 1000px; artwork hidden

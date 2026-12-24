@@ -48,6 +48,7 @@ let isSelected = false; // active cover flipped to its backside (CoverFlow's sel
 let playing = false; // CoverFlow's playingAlbum: Select on the backside enters Now Playing
 let wheelAccum = 0;
 let letterTimer = null;
+let backsideIndex = 0; // reference BacksideContent's SelectableList activeIndex
 
 const ROW_H = 56;
 const HEADER_H = 86;
@@ -130,7 +131,7 @@ function render() {
             ? (playing ? `translate(${midpoint.x / 9}px, 8px) rotateY(35deg)` : `translate3d(${midpoint.x - 60}px, 4px, 20px) ${isSelected ? "rotateY(-180deg) translateY(25%) scale(0.96)" : ""}`)
             : `translateX(${offset}px) scale(1.1) translateZ(-65px) rotateY(${i < selected ? "70deg" : "-70deg"})`;
           const inner = isActive && isSelected && !playing
-            ? `<div class="backside"><div class="backside-header"><b>${x.title}</b><span>${x.artist}</span></div><div class="backside-list">${x.genres.map((g, i) => `<span>${String(i + 1).padStart(2, "0")} — ${g}</span>`).join("")}<span>${x.format}</span><a class="discogs" href="${x.discogs}" target="_blank" rel="noopener">Discogs ↗</a></div></div>`
+            ? `<div class="backside"><div class="backside-header"><b>${x.title}</b><span>${x.artist}</span></div><div class="backside-list">${x.genres.map((g, i) => `<span class="${i === backsideIndex ? "selected-track" : ""}" data-track="${i}">${String(i + 1).padStart(2, "0")} — ${g}</span>`).join("")}<span>${x.format}</span><a class="discogs" href="${x.discogs}" target="_blank" rel="noopener">Discogs ↗</a></div></div>`
             : `<img class="artwork" src="${x.cover}" alt="${x.title}">`;
           return `<div class="cover-item${isActive ? " selected" : ""}" data-index="${i}" style="z-index: ${1 - Math.abs(i - selected)}; ${playing && !isActive ? "opacity: 0;" : ""} transform: ${transform}">${inner}</div>`;
         }).join("")}
@@ -180,11 +181,15 @@ function step(delta) {
 function scrollBy(delta) {
   wheelAccum += delta;
   if (Math.abs(delta) >= 120) showLetter();
-  if (isSelected) return;
   if (Math.abs(wheelAccum) < 40) return;
   const dir = wheelAccum > 0 ? 1 : -1;
   wheelAccum = 0;
-  step(dir);
+  if (isSelected && !playing) { // BacksideContent SelectableList: scroll moves the track, not the cover
+    backsideIndex = Math.max(0, Math.min(backsideIndex + dir, filtered()[selected].genres.length - 1));
+    render();
+  } else if (!isSelected && !playing) {
+    step(dir);
+  }
 }
 
 // Drag: discrete stepping — Cover Flow advances one cover per ~70px drag,
@@ -197,9 +202,17 @@ function startDrag(x, y, target) {
   dragStartScroll = scrollY;
 }
 function dragMove(x, y) {
-  if (!dragging || isSelected) return;
+  if (!dragging) return;
   const d = (view === "coverflow" ? x : y) - dragStart;
   dragDist = Math.max(dragDist, Math.abs(d));
+  if (view === "coverflow" && isSelected && !playing) { // backside track drag
+    if (Math.abs(d) > 40) {
+      backsideIndex = Math.max(0, Math.min(backsideIndex + (d > 0 ? -1 : 1), filtered()[selected].genres.length - 1));
+      dragStart = x; render();
+    }
+    return;
+  }
+  if (isSelected) return;
   if (view === "coverflow") {
     if (Math.abs(d) > 40) { step(d > 0 ? -1 : 1); dragStart = view === "coverflow" ? x : y; }
     if (Math.abs(d) > 120) showLetter();
@@ -224,7 +237,7 @@ lcd.addEventListener("pointerup", endDrag);
 // Controls: Menu = back one level, Select = open / flip, Prev/Next = step
 function selectCurrent() {
   if (view === "split") { view = "coverflow"; isSelected = false; playing = false; render(); }
-  else if (!isSelected) { isSelected = true; render(); } // flip the active cover to its backside
+  else if (!isSelected) { isSelected = true; backsideIndex = 0; render(); } // flip the active cover to its backside
   else if (!playing) { playing = true; render(); } // Select on the backside = BacksideContent's centerclick -> Now Playing
 }
 function menuBack() {
