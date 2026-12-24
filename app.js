@@ -166,8 +166,17 @@ function bindSplit() {
 }
 function bindCoverflow() {
   surface.querySelectorAll(".cover-item").forEach(el => {
-    el.addEventListener("click", () => {
+    el.addEventListener("click", (e) => {
       if (dragDist > 30) { dragDist = 0; return; } // a drag, not a tap
+      // Reference BacksideContent: center-click on a track plays that track
+      // (handleSelect -> setPlayingAlbum(true)), not just any Select.
+      const track = e.target.closest(".backside-list span[data-track]");
+      if (track && isSelected && !playing) {
+        backsideIndex = +track.dataset.track;
+        playing = true;
+        render();
+        return;
+      }
       const idx = +el.dataset.index;
       // Reference: only the active cover responds to a center click
       // (selectAlbum uses activeIndex only); side covers change only via scroll.
