@@ -216,8 +216,12 @@ function scrollBy(delta) {
   const now = Date.now();
   const dir = delta > 0 ? 1 : -1;
   const dt = now - lastWheelAt;
-  if (dir !== wheelDir || lastWheelAt === 0 || dt > 250) wheelVelocity = 0;
-  else if (dt > 0) wheelVelocity = (15 * wheelVelocity + 1000 / dt) / 16;
+  // Reference ClickWheel: a direction change or a >250ms gap starts a fresh
+  // tick — stale accumulated delta from the previous spin must not carry over.
+  if (dir !== wheelDir || lastWheelAt === 0 || dt > 250) {
+    wheelVelocity = 0;
+    wheelAccum = 0;
+  } else if (dt > 0) wheelVelocity = (15 * wheelVelocity + 1000 / dt) / 16;
   lastWheelAt = now; wheelDir = dir;
   wheelAccum += delta;
   if (Math.abs(delta) >= 120) showLetter();
