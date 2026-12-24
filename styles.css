@@ -109,6 +109,7 @@ body {
 .coverflow-container {
   position: relative;
   height: 100%;
+  padding-top: 20px;
   perspective: 500px;
   /* Covers scale with the screen like the original (8em), bigger on phones */
   font-size: clamp(16px, 4.2vw, 22px);
@@ -117,8 +118,8 @@ body {
 .cover-item {
   position: absolute;
   left: 0;
-  /* Centre the cover band vertically — the original screen was short, phones are tall */
-  top: calc((100% - 8em) / 2);
+  /* Reference: covers start at the container's top (padding-top: 20px) */
+  top: 0;
   width: 8em; height: 8em;
   transition: transform .3s ease, opacity .35s ease;
   transform-style: preserve-3d;
@@ -159,8 +160,8 @@ body {
 .info-container {
   position: absolute;
   left: 0; right: 0;
-  /* Sit right under the centred cover band, like the original */
-  top: calc((100% - 8em) / 2 + 8em + 12px);
+  /* Reference: InfoContainer is bottom-anchored (inset: auto 0 0) */
+  bottom: 0;
   padding-bottom: 16px;
   text-align: center;
   z-index: 0;
@@ -173,6 +174,7 @@ body {
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   animation: fadeIn .35s ease;
 }
+.info-container h3:first-of-type { margin-top: 8px; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
 /* Detail */
