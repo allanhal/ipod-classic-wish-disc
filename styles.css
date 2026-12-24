@@ -117,7 +117,9 @@ body {
 }
 .cover-item {
   position: absolute;
-  left: 0; top: 20px;
+  left: 0;
+  /* Centre the cover band vertically — the original screen was short, phones are tall */
+  top: calc((100% - 8em) / 2);
   width: 8em; height: 8em;
   transition: transform .3s ease, opacity .35s ease;
   transform-style: preserve-3d;
@@ -157,7 +159,9 @@ body {
 /* Bottom info: active album name + artist */
 .info-container {
   position: absolute;
-  left: 0; right: 0; bottom: 0;
+  left: 0; right: 0;
+  /* Sit right under the centred cover band, like the original */
+  top: calc((100% - 8em) / 2 + 8em + 12px);
   padding-bottom: 16px;
   text-align: center;
   z-index: 0;
