@@ -129,6 +129,9 @@ body {
 }
 .cover-item.selected { transition: transform .5s ease, opacity .35s ease; -webkit-box-reflect: none; }
 .cover-item.selected img.artwork { opacity: 0; }
+/* Reference: when playing, Artwork opacity returns to 1 (selected && playing) */
+.cover-item.playing img.artwork { opacity: 1; }
+.cover-item.playing { -webkit-box-reflect: none; }
 .cover-item img.artwork {
   position: absolute;
   width: 8em; height: 8em;

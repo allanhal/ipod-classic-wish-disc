@@ -124,16 +124,21 @@ function render() {
     surface.innerHTML = `
       <div class="coverflow-container">
         ${list.map((x, i) => {
-          if (Math.abs(i - selected) > 15) return "";
+          // Reference AlbumCover: isVisible = index > activeIndex - 15 && index < activeIndex + 15 (diff <= 14)
+          if (Math.abs(i - selected) > 14) return "";
           const offset = getOffsetPx(i - selected, midpoint.x);
           const isActive = i === selected;
-          const transform = isActive
-            ? (playing ? `translate(${midpoint.x / 9}px, 8px) rotateY(35deg)` : `translate3d(${midpoint.x - 60}px, 4px, 20px) ${isSelected ? "rotateY(-180deg) translateY(25%) scale(0.96)" : ""}`)
-            : `translateX(${offset}px) scale(1.1) translateZ(-65px) rotateY(${i < selected ? "70deg" : "-70deg"})`;
+          // Reference: isPlaying = isSelected && playingAlbum
+          const isPlaying = isActive && isSelected && playing;
+          const transform = isPlaying
+            ? `translate(${midpoint.x / 9}px, 8px) rotateY(35deg)`
+            : isActive
+              ? `translate3d(${midpoint.x - 60}px, 4px, 20px) ${isSelected ? "rotateY(-180deg) translateY(25%) scale(0.96)" : ""}`
+              : `translateX(${offset}px) scale(1.1) translateZ(-65px) rotateY(${i < selected ? "70deg" : "-70deg"})`;
           const inner = isActive && isSelected && !playing
             ? `<div class="backside"><div class="backside-header"><b>${x.title}</b><span>${x.artist}</span></div><div class="backside-list">${x.genres.map((g, i) => `<span class="${i === backsideIndex ? "selected-track" : ""}" data-track="${i}">${String(i + 1).padStart(2, "0")} — ${g}</span>`).join("")}<span>${x.format}</span><a class="discogs" href="${x.discogs}" target="_blank" rel="noopener">Discogs ↗</a></div></div>`
             : `<img class="artwork" src="${x.cover}" alt="${x.title}">`;
-          return `<div class="cover-item${isActive ? " selected" : ""}" data-index="${i}" style="z-index: ${1 - Math.abs(i - selected)}; ${playing && !isActive ? "opacity: 0;" : ""} transform: ${transform}">${inner}</div>`;
+          return `<div class="cover-item${isActive ? " selected" : ""}${isPlaying ? " playing" : ""}" data-index="${i}" style="z-index: ${1 - Math.abs(i - selected)}; ${playing && !isActive ? "opacity: 0;" : ""} transform: ${transform}">${inner}</div>`;
         }).join("")}
         ${playing
           ? `<div class="now-playing"><div class="np-meta"><div class="np-artwork"><img src="${list[selected].cover}" alt="${list[selected].title} album artwork"></div><div class="np-info"><div class="np-title">${list[selected].title}</div><div class="np-sub">${list[selected].artist}</div><div class="np-sub">${list[selected].format}</div></div></div></div>`
