@@ -40,17 +40,23 @@ const viewLabel = document.getElementById("viewLabel");
 const positionLabel = document.getElementById("positionLabel");
 const letterEl = document.getElementById("letterIndicator");
 
-let view = "coverflow"; // "split" | "coverflow" | "detail" — Cover Flow is the home view
+let view = "coverflow"; // "split" | "coverflow" — Cover Flow is the home view
 let filter = "All";
 let selected = 0;
 let scrollY = 0; // continuous vertical scroll (split)
-let scrollX = 0; // continuous horizontal scroll (coverflow)
+let isSelected = false; // active cover flipped to its backside (CoverFlow's selectedAlbum)
 let wheelAccum = 0;
 let letterTimer = null;
 
 const ROW_H = 56;
 const HEADER_H = 86;
-const COVER_SPACING = 194; // cover width 180 + gap 14
+
+// Exact offset formula from tvillarete/ipod-classic-js AlbumCover.getOffsetPx
+function getOffsetPx(offset, midpoint) {
+  if (offset === 0) return 0;
+  const val = midpoint - 46 + offset * 48;
+  return val + (offset < 0 ? -48 : 24);
+}
 
 function filtered() {
   return filter === "All" ? ALBUMS : ALBUMS.filter(a => a.format === filter);
@@ -62,10 +68,7 @@ function clampScrollY() {
   const max = Math.max(0, filtered().length * ROW_H - (lcd.clientHeight - 60 - HEADER_H));
   scrollY = Math.min(Math.max(scrollY, 0), max);
 }
-function clampScrollX() {
-  const max = Math.max(0, (filtered().length - 1) * COVER_SPACING);
-  scrollX = Math.min(Math.max(scrollX, 0), max);
-}
+function clampScrollX() { /* Cover Flow steps discretely; no continuous scrollX */ }
 
 // Fast-scroll letter indicator (Apple's accelerated scrolling)
 function showLetter() {
@@ -109,40 +112,33 @@ function render() {
       </div>`;
     document.getElementById("listScroll").style.transform = `translateY(${scrollY * -1}px)`;
     bindSplit();
-  } else if (view === "coverflow") {
+  } else {
+    // Cover Flow — faithful port: covers are absolute, active cover centered at
+    // translate3d(midpoint.x - 60, 4px, 20px); sides scale(1.1) translateZ(-65px) rotateY(±70°)
     viewLabel.textContent = "Cover Flow";
     positionLabel.textContent = `${selected + 1} / ${list.length}`;
+    const midpoint = { x: lcd.clientWidth / 2, y: lcd.clientHeight / 2 };
     surface.innerHTML = `
-      <div class="coverflow">
-        <div class="coverflow-head">Cover Flow</div>
-        <div class="flow-track" id="flowTrack">
-          ${list.map((x,i) => `<div class="flow-item ${i===selected?"selected":""}" data-index="${i}">
-            <img src="${x.cover}" alt="${x.title}">
-            <b>${x.title}</b><span>${x.artist}</span>
-          </div>`).join("")}
-        </div>
+      <div class="coverflow-container">
+        ${list.map((x, i) => {
+          if (Math.abs(i - selected) > 15) return "";
+          const offset = getOffsetPx(i - selected, midpoint.x);
+          const isActive = i === selected;
+          const transform = isActive
+            ? `translate3d(${midpoint.x - 60}px, 4px, 20px) ${isSelected ? "rotateY(-180deg) translateY(25%) scale(0.96)" : ""}`
+            : `translateX(${offset}px) scale(1.1) translateZ(-65px) rotateY(${i < selected ? "70deg" : "-70deg"})`;
+          const inner = isActive && isSelected
+            ? `<div class="backside"><b>${x.title}</b><span>${x.artist}</span><span>${x.format} · ${x.genres.join(", ")}</span><a class="discogs" href="${x.discogs}" target="_blank" rel="noopener">Discogs ↗</a></div>`
+            : `<img class="artwork" src="${x.cover}" alt="${x.title}">`;
+          return `<div class="cover-item" data-index="${i}" style="z-index: ${1 - Math.abs(i - selected)}; transform: ${transform}">${inner}</div>`;
+        }).join("")}
+        <div class="info-container"><h3>${list[selected].title}</h3><h3>${list[selected].artist}</h3></div>
       </div>`;
-    // Position the track so the selected cover is centered (like tvillarete's midpoint offset)
-    const track = document.getElementById("flowTrack");
-    const centerX = (lcd.clientWidth / 2) - (180 / 2);
-    track.style.transform = `translateX(${centerX - scrollX}px)`;
     bindCoverflow();
-  } else {
-    const a = list[selected];
-    viewLabel.textContent = "Album";
-    positionLabel.textContent = `${selected + 1} / ${list.length}`;
-    surface.innerHTML = `
-      <div class="detail">
-        <img class="cover" src="${a.cover}" alt="${a.title}">
-        <h2>${a.title}</h2>
-        <p class="artist">${a.artist}</p>
-        <div class="badges"><span>${a.format}</span>${a.genres.map(g=>`<span>${g}</span>`).join("")}</div>
-        <a class="discogs" href="${a.discogs}" target="_blank" rel="noopener">View on Discogs ↗</a>
-      </div>`;
   }
 
   surface.querySelectorAll("[data-filter]").forEach(b => {
-    b.addEventListener("click", () => { filter = b.dataset.filter; selected = 0; scrollY = 0; scrollX = 0; render(); });
+    b.addEventListener("click", () => { filter = b.dataset.filter; selected = 0; scrollY = 0; isSelected = false; render(); });
   });
 }
 
@@ -152,14 +148,11 @@ function bindSplit() {
   });
 }
 function bindCoverflow() {
-  surface.querySelectorAll(".flow-item").forEach(el => {
+  surface.querySelectorAll(".cover-item").forEach(el => {
     el.addEventListener("click", () => {
       const idx = +el.dataset.index;
-      if (idx === selected) {
-        view = "detail"; render();
-      } else {
-        selected = idx; scrollX = selected * COVER_SPACING; render();
-      }
+      if (idx === selected) { selectCurrent(); }
+      else { selected = idx; isSelected = false; render(); }
     });
   });
 }
@@ -169,47 +162,50 @@ function moveTo(index) {
   if (view === "split") {
     scrollY = selected * ROW_H - (lcd.clientHeight - 60 - HEADER_H) / 2 + ROW_H / 2;
     clampScrollY();
-  } else if (view === "coverflow") {
-    scrollX = selected * COVER_SPACING;
-    clampScrollX();
   }
   render();
 }
 function step(delta) {
-  if (view === "detail") moveTo(selected + delta);
-  else moveTo(selected + delta);
+  if (isSelected) return; // Cover Flow blocks scrolling while a cover is selected
+  moveTo(selected + delta);
 }
 
 // Scroll: accumulate wheel delta, step one item per ~40px (like the click-wheel threshold)
 function scrollBy(delta) {
   wheelAccum += delta;
   if (Math.abs(delta) >= 120) showLetter();
-  if (view === "detail") return;
+  if (isSelected) return;
   if (Math.abs(wheelAccum) < 40) return;
   const dir = wheelAccum > 0 ? 1 : -1;
   wheelAccum = 0;
   step(dir);
 }
 
-// Drag: vertical in split, horizontal in coverflow — continuous scroll, snap on release
+// Drag: discrete stepping — Cover Flow advances one cover per ~70px drag,
+// split list scrolls continuously and snaps on release
 let dragging = false, dragStart = 0, dragStartScroll = 0;
 function startDrag(x, y) {
   dragging = true;
   dragStart = view === "coverflow" ? x : y;
-  dragStartScroll = view === "coverflow" ? scrollX : scrollY;
+  dragStartScroll = scrollY;
 }
 function dragMove(x, y) {
-  if (!dragging || view === "detail") return;
+  if (!dragging || isSelected) return;
   const d = (view === "coverflow" ? x : y) - dragStart;
-  if (view === "coverflow") { scrollX = dragStartScroll - d; clampScrollX(); selected = Math.round(scrollX / COVER_SPACING); }
-  else { scrollY = dragStartScroll - d; clampScrollY(); selected = Math.round(scrollY / ROW_H); }
-  if (Math.abs(d) > 120) showLetter();
-  render();
+  if (view === "coverflow") {
+    if (Math.abs(d) > 70) { step(d > 0 ? -1 : 1); dragStart = view === "coverflow" ? x : y; }
+    if (Math.abs(d) > 120) showLetter();
+  } else {
+    scrollY = dragStartScroll - d; clampScrollY();
+    selected = Math.round(scrollY / ROW_H);
+    if (Math.abs(d) > 120) showLetter();
+    render();
+  }
 }
 function endDrag() {
   if (!dragging) return;
   dragging = false;
-  moveTo(selected);
+  if (view === "split") moveTo(selected);
 }
 
 lcd.addEventListener("wheel", e => { e.preventDefault(); scrollBy(e.deltaY); }, { passive: false });
@@ -219,12 +215,11 @@ lcd.addEventListener("pointerup", endDrag);
 
 // Controls: Menu = back one level, Select = open / flip, Prev/Next = step
 function selectCurrent() {
-  if (view === "split") { view = "coverflow"; render(); }
-  else if (view === "coverflow") { view = "detail"; render(); }
-  else { view = "coverflow"; render(); }
+  if (view === "split") { view = "coverflow"; isSelected = false; render(); }
+  else if (!isSelected) { isSelected = true; render(); } // flip the active cover to its backside
 }
 function menuBack() {
-  if (view === "detail") { view = "coverflow"; render(); }
+  if (isSelected) { isSelected = false; render(); } // unselect: flip back to the front cover
   else if (view === "coverflow") { view = "split"; render(); }
   else { view = "coverflow"; render(); } // from the split list, Menu returns to Cover Flow
 }

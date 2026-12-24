@@ -104,32 +104,56 @@ body {
 }
 .split-art .art-caption span { display: block; font-size: 12px; opacity: .8; }
 
-/* Cover Flow */
-.coverflow { height: 100%; display: flex; flex-direction: column; }
-.coverflow-head { padding: 12px 14px 4px; font-size: 18px; font-weight: 600; }
-.flow-track {
-  flex: 1; overflow: hidden;
-  display: flex; align-items: center; justify-content: center;
-  transition: transform .18s ease;
+/* Cover Flow — faithful port of tvillarete/ipod-classic-js AlbumCover:
+   absolute covers, midpoint-centered active cover, ±70° sides pushed back */
+.coverflow-container {
+  position: relative;
+  height: 100%;
+  padding-top: 20px;
   perspective: 500px;
+  font-size: 16px;
+  overflow: hidden;
 }
-.flow-item {
-  flex: 0 0 auto;
-  width: var(--cover-w);
-  margin: 0 var(--cover-gap);
-  text-align: center;
-  transition: transform .18s ease, opacity .18s ease;
+.cover-item {
+  position: absolute;
+  left: 0; top: 20px;
+  width: 8em; height: 8em;
+  transition: transform .25s ease, opacity .35s ease;
+  transform-style: preserve-3d;
   cursor: pointer;
+  overflow: hidden;
 }
-.flow-item img {
-  width: 100%; aspect-ratio: 1; object-fit: cover;
-  border: 1px solid #ddd; border-radius: 4px;
-  box-shadow: 0 6px 14px rgba(0,0,0,.18);
+.cover-item img.artwork {
+  position: absolute;
+  width: 8em; height: 8em;
+  object-fit: cover;
+  transition: opacity .5s ease;
 }
-.flow-item:not(.selected) { opacity: .65; transform: scale(.9) translateZ(-65px) rotateY(70deg); transform-style: preserve-3d; }
-.flow-item.selected { transform: scale(1.06) translateZ(20px); }
-.flow-item b { display: block; margin-top: 8px; font-size: 14px; white-space: nowrap; overflow: hidden; }
-.flow-item span { font-size: 12px; color: var(--muted); }
+/* Backside shown when the active cover is selected (rotated 180° in JS) */
+.cover-item .backside {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; padding: 12px; text-align: center;
+  background: #fff;
+  font-size: 12px;
+}
+.cover-item .backside b { font-size: 15px; }
+.cover-item .backside span { color: var(--muted); }
+.cover-item .backside .discogs { color: var(--accent); font-weight: 600; }
+/* Bottom info: active album name + artist */
+.info-container {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding-bottom: 16px;
+  text-align: center;
+  z-index: 0;
+}
+.info-container h3 {
+  margin: 0; padding: 0 16px;
+  font-size: 16px;
+  text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 
 /* Detail */
 .detail { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 18px; text-align: center; }
@@ -175,10 +199,10 @@ body {
   .split-list { flex: 1 1 62%; }
   .split-art { flex: 1 1 38%; }
   .split-art img { inset: -10% -10%; width: 120%; height: 120%; }
-  .flow-item { width: 150px; }
+  /* Cover Flow covers are sized in em (8em = 128px at font-size 16px) — no override needed */
   .detail .cover { width: min(200px, 55vw); }
 }
 @media (prefers-reduced-motion: reduce) {
   .split-art img { animation: none; }
-  .list-scroll, .flow-track, .flow-item { transition: none; }
+  .list-scroll, .cover-item { transition: none; }
 }
