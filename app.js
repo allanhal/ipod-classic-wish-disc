@@ -231,6 +231,10 @@ document.getElementById("prevBtn").addEventListener("click", () => step(-1));
 document.getElementById("nextBtn").addEventListener("click", () => step(1));
 document.getElementById("selectBtn").addEventListener("click", selectCurrent);
 
+// Recompute the midpoint on resize (phones / window resize), otherwise the
+// active cover stays at the old desktop position
+window.addEventListener("resize", render);
+
 // Keyboard: ↑/↓ or ←/→ scroll, Enter selects, Esc = Menu
 document.addEventListener("keydown", e => {
   if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); step(1); }

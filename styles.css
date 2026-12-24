@@ -122,7 +122,7 @@ body {
   transition: transform .3s ease, opacity .35s ease;
   transform-style: preserve-3d;
   cursor: pointer;
-  overflow: hidden;
+  /* overflow must stay visible so the expanded backside panel is not clipped */
   box-shadow: 0 10px 24px rgba(0,0,0,.22);
 }
 .cover-item.selected { transition: transform .5s ease, opacity .35s ease; }
@@ -165,6 +165,7 @@ body {
 .info-container h3 {
   margin: 0; padding: 0 16px;
   font-size: 16px;
+  color: #222;
   text-align: center;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   animation: fadeIn .35s ease;
