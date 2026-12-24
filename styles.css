@@ -127,7 +127,8 @@ body {
   /* overflow must stay visible so the expanded backside panel is not clipped */
   box-shadow: 0 10px 24px rgba(0,0,0,.22);
 }
-.cover-item.selected { transition: transform .5s ease, opacity .35s ease; }
+.cover-item.selected { transition: transform .5s ease, opacity .35s ease; -webkit-box-reflect: none; }
+.cover-item.selected img.artwork { opacity: 0; }
 .cover-item img.artwork {
   position: absolute;
   width: 8em; height: 8em;
@@ -154,8 +155,9 @@ body {
 .cover-item .backside .backside-header b { display: block; color: #fff; font-size: 16px; }
 .cover-item .backside .backside-header span { display: block; color: #fff; font-size: 14px; opacity: .85; }
 .cover-item .backside .backside-list { flex: 1; overflow: auto; padding: 6px 8px; }
-.cover-item .backside .backside-list span { display: block; padding: 4px 0; font-size: 14px; }
-.cover-item .backside .backside-list span.selected-track { background: #111; color: #fff; }
+.cover-item .backside .backside-list span { display: flex; align-items: center; padding: 6px 8px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cover-item .backside .backside-list span.selected-track { background: linear-gradient(rgb(60, 184, 255) 0%, rgb(52, 122, 181) 100%); color: #fff; }
+.cover-item .backside .backside-list span.selected-track::after { content: "›"; margin-left: auto; padding-left: 8px; }
 .cover-item .backside .discogs { color: var(--accent); font-weight: 600; font-size: 14px; padding: 4px 0; }
 /* Now Playing (reference: NowPlayingContainer inset: 20px 0 0, z-index: 1;
    MetadataContainer: flex, height 70%, perspective 1000px; artwork hidden
