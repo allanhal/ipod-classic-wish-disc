@@ -45,6 +45,7 @@ let filter = "All";
 let selected = 0;
 let scrollY = 0; // continuous vertical scroll (split)
 let isSelected = false; // active cover flipped to its backside (CoverFlow's selectedAlbum)
+let playing = false; // CoverFlow's playingAlbum: Select on the backside enters Now Playing
 let wheelAccum = 0;
 let letterTimer = null;
 
@@ -125,14 +126,16 @@ function render() {
           const offset = getOffsetPx(i - selected, midpoint.x);
           const isActive = i === selected;
           const transform = isActive
-            ? `translate3d(${midpoint.x - 60}px, 4px, 20px) ${isSelected ? "rotateY(-180deg) translateY(25%) scale(0.96)" : ""}`
+            ? (playing ? `translate(${midpoint.x / 9}px, 8px) rotateY(35deg)` : `translate3d(${midpoint.x - 60}px, 4px, 20px) ${isSelected ? "rotateY(-180deg) translateY(25%) scale(0.96)" : ""}`)
             : `translateX(${offset}px) scale(1.1) translateZ(-65px) rotateY(${i < selected ? "70deg" : "-70deg"})`;
-          const inner = isActive && isSelected
+          const inner = isActive && isSelected && !playing
             ? `<div class="backside"><div class="backside-header"><b>${x.title}</b><span>${x.artist}</span></div><div class="backside-list">${x.genres.map((g, i) => `<span>${String(i + 1).padStart(2, "0")} — ${g}</span>`).join("")}<span>${x.format}</span><a class="discogs" href="${x.discogs}" target="_blank" rel="noopener">Discogs ↗</a></div></div>`
             : `<img class="artwork" src="${x.cover}" alt="${x.title}">`;
-          return `<div class="cover-item${isActive ? " selected" : ""}" data-index="${i}" style="z-index: ${1 - Math.abs(i - selected)}; transform: ${transform}">${inner}</div>`;
+          return `<div class="cover-item${isActive ? " selected" : ""}" data-index="${i}" style="z-index: ${1 - Math.abs(i - selected)}; ${playing && !isActive ? "opacity: 0;" : ""} transform: ${transform}">${inner}</div>`;
         }).join("")}
-        <div class="info-container"><h3>${list[selected].title}</h3><h3>${list[selected].artist}</h3></div>
+        ${playing
+          ? `<div class="now-playing"><h3>Now Playing</h3><h3>${list[selected].title} — ${list[selected].artist}</h3><p>Playing. Menu returns to Cover Flow.</p></div>`
+          : `<div class="info-container"><h3>${list[selected].title}</h3><h3>${list[selected].artist}</h3></div>`}
       </div>`;
     bindCoverflow();
   }
@@ -153,7 +156,7 @@ function bindCoverflow() {
       if (dragDist > 30) { dragDist = 0; return; } // a drag, not a tap
       const idx = +el.dataset.index;
       if (idx === selected) { selectCurrent(); }
-      else { selected = idx; isSelected = false; render(); }
+      else { selected = idx; isSelected = false; playing = false; render(); }
     });
   });
 }
@@ -167,7 +170,7 @@ function moveTo(index) {
   render();
 }
 function step(delta) {
-  if (isSelected) return; // Cover Flow blocks scrolling while a cover is selected
+  if (isSelected || playing) return; // Cover Flow blocks scrolling while selected / playing
   moveTo(selected + delta);
 }
 
@@ -218,11 +221,13 @@ lcd.addEventListener("pointerup", endDrag);
 
 // Controls: Menu = back one level, Select = open / flip, Prev/Next = step
 function selectCurrent() {
-  if (view === "split") { view = "coverflow"; isSelected = false; render(); }
+  if (view === "split") { view = "coverflow"; isSelected = false; playing = false; render(); }
   else if (!isSelected) { isSelected = true; render(); } // flip the active cover to its backside
+  else if (!playing) { playing = true; render(); } // Select on the backside = BacksideContent's centerclick -> Now Playing
 }
 function menuBack() {
-  if (isSelected) { isSelected = false; render(); } // unselect: flip back to the front cover
+  if (playing) { playing = false; isSelected = false; render(); } // reference: Menu from playing clears playing, then selection
+  else if (isSelected) { isSelected = false; render(); } // unselect: flip back to the front cover
   else if (view === "coverflow") { view = "split"; render(); }
   else { view = "coverflow"; render(); } // from the split list, Menu returns to Cover Flow
 }

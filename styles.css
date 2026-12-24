@@ -156,6 +156,17 @@ body {
 .cover-item .backside .backside-list { flex: 1; overflow: auto; padding: 6px 8px; }
 .cover-item .backside .backside-list span { display: block; padding: 4px 0; font-size: 14px; }
 .cover-item .backside .discogs { color: var(--accent); font-weight: 600; font-size: 14px; padding: 4px 0; }
+/* Now Playing (reference: NowPlayingContainer inset: 20px 0 0, z-index: 1) */
+.now-playing {
+  position: absolute;
+  top: 20px; left: 0; right: 0;
+  z-index: 1;
+  padding: 16px;
+  text-align: center;
+  animation: fadeIn .35s ease;
+}
+.now-playing h3 { margin: 0; font-size: 20px; }
+.now-playing p { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
 /* Bottom info: active album name + artist */
 .info-container {
   position: absolute;
