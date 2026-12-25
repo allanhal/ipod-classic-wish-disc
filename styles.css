@@ -122,8 +122,10 @@ body {
 .cover-item {
   position: absolute;
   left: 0;
-  /* Reference: covers start at the container's top (padding-top: 20px) */
-  top: 0;
+  /* Reference: AlbumCover is absolute with no top/left — as a flex item its
+     static position starts inside AlbumsContainer's padding-top: 20px, so
+     top: 0 (padding-box edge) would place it 20px too high. */
+  top: 20px;
   width: 8em; height: 8em;
   /* Reference Container: transition 0.25s; -webkit-box-reflect on the container, not the Artwork */
   transition: transform .25s ease, opacity .35s ease;
