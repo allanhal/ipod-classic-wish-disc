@@ -204,6 +204,9 @@ body {
    (hideArtwork), info right of it */
 .now-playing {
   position: absolute;
+  /* Same em basis as .coverflow-container (15px), so 8em = 120px here too —
+     otherwise the hidden artwork renders 128px at the 16px default */
+  font-size: 15px;
   top: 20px; left: 0; right: 0;
   /* Reference: NowPlayingContainer z-index: 1, below AlbumsContainer (z-index: 2).
      As a sibling (not a child) of .coverflow-container, this z-index now
