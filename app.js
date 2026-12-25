@@ -167,7 +167,13 @@ function render() {
           // side cover makes that cover active (unselecting any flipped cover),
           // instead of flipping the currently active one.
           if (+el.dataset.index !== selected) { isSelected = false; playing = false; moveTo(+el.dataset.index); return; }
-          if (isSelected && !playing && surface.querySelector(".backside-list")) { playing = true; render(); return; }
+          if (isSelected && !playing && surface.querySelector(".backside-list")) {
+            // Reference BacksideContent/SelectableList: centerclick plays the
+            // active track. A tap on a specific track row selects that row first.
+            const row = e.target.closest("[data-track]");
+            if (row) backsideIndex = +row.dataset.track;
+            playing = true; render(); return;
+          }
           selectCurrent();
         });
         cfEls.set(i, el);
