@@ -207,6 +207,14 @@ function render() {
         // being swapped out. Keep the img in every state.
         el.innerHTML = `<img class="artwork" src="${x.cover}" alt="${x.title}">`
           + (((isActive && isSelected && !playing) || isUnflip) ? backsideHTML : "");
+        // Reference BacksideContent remounts fresh: useScrollHandler
+        // re-initializes activeIndex to 0 and the list starts at scrollTop 0.
+        // Reusing the element would otherwise keep the previous session's
+        // scroll position, so reset it on a fresh mount only.
+        if (isActive && isSelected && !playing && prevFlippedIndex !== i) {
+          const freshList = el.querySelector(".backside-list");
+          if (freshList) freshList.scrollTop = 0;
+        }
         if (isUnflip) setTimeout(() => { if (!isSelected || playing) render(); }, 320); // clear after fadeScale exit
       }
     });
