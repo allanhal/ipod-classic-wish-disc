@@ -179,7 +179,8 @@ function bindCoverflow() {
     el.addEventListener("click", (e) => {
       // Reference ClickWheel handlePanEnd: a press is a click only if it
       // scrolled less than the pan threshold (5px mouse / 15px touch).
-      if (dragDist >= dragPanThreshold) { dragDist = 0; return; } // a pan, not a press
+      // Reference handlePanEnd: press only if !hasScrolled AND final offset < panThreshold
+  if (dragScrolled || dragDist >= dragPanThreshold) { dragDist = 0; dragScrolled = false; return; } // a pan, not a press
       // Reference: centerclick plays the CURRENT active track
       // (useOptionSelect reads optionsRef[indexRef] — the backsideIndex),
       // not whichever row was clicked. Clicking any row is a center-click.
@@ -257,7 +258,7 @@ function scrollBy(deltaX, deltaY) {
 // Drag: one tick per ~40px drag. Velocity skip (EMA 1000/dt, reset on
 // direction change or >250ms gap, VELOCITY_SKIP_THRESHOLDS) applies only to
 // the backside SelectableList (useScrollHandler); CoverFlow steps exactly ±1.
-let dragging = false, dragStart = 0, dragStartX = 0, dragStartY = 0, dragStartScroll = 0, dragDist = 0;
+let dragging = false, dragStart = 0, dragStartX = 0, dragStartY = 0, dragStartScroll = 0, dragDist = 0, dragScrolled = false, lastDragX = 0, lastDragY = 0;
 let dragPanThreshold = 5; // ClickWheel PAN_THRESHOLD (mouse) / TOUCH_PAN_THRESHOLD (touch)
 let dragLastAt = 0, dragVelocity = 0, dragDir = 0;
 let dragAngleThreshold = 15, dragLastAngle = 0, dragStartAngle = 0; // ClickWheel ANGLE_OFFSET_THRESHOLD (mouse) / TOUCH (touch)
@@ -281,7 +282,7 @@ function startDrag(x, y, target, pointerType) {
   // other pointer types use PAN_THRESHOLD (5).
   dragPanThreshold = pointerType === "touch" ? 15 : 5;
   dragAngleThreshold = pointerType === "touch" ? 23 : 15; // TOUCH_ANGLE_OFFSET_THRESHOLD / ANGLE_OFFSET_THRESHOLD
-  dragging = true; dragDist = 0;
+  dragging = true; dragDist = 0; dragScrolled = false; lastDragX = x; lastDragY = y;
   dragStartX = x; dragStartY = y;
   dragStart = view === "coverflow" ? x : y;
   dragStartScroll = scrollY;
@@ -290,10 +291,10 @@ function startDrag(x, y, target, pointerType) {
 function dragMove(x, y) {
   if (!dragging) return;
   const d = (view === "coverflow" ? x : y) - dragStart;
-  // Reference ClickWheel handlePanEnd: press distance is Euclidean from the
-  // press start (sqrt(dx²+dy²)), not max-axis — a vertical drag must count
-  // toward pan suppression just as a horizontal one does.
-  dragDist = Math.max(dragDist, Math.hypot(x - dragStartX, y - dragStartY));
+  lastDragX = x; lastDragY = y;
+  // Reference handlePanEnd uses the FINAL offset (info.offset), not the max
+  // excursion: dragDist is the current Euclidean distance from press start.
+  dragDist = Math.hypot(x - dragStartX, y - dragStartY);
   if (view === "coverflow") {
     // Reference ClickWheel handlePan: angular pan around the screen centre.
     // getScrollDirection: angleDelta > 0 = clockwise = forwardscroll (+1),
@@ -303,6 +304,7 @@ function dragMove(x, y) {
     let delta = ang - dragLastAngle;
     if (delta > 180) delta -= 360; else if (delta < -180) delta += 360;
     if (Math.abs(delta) > dragAngleThreshold) {
+      dragScrolled = true; // hasScrolled: suppresses the press on pan end
       dragStep(delta > 0 ? 1 : -1);
       dragLastAngle = ang;
     }
