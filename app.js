@@ -332,6 +332,7 @@ function dragStep(dir) {
   else if (dt > 0) dragVelocity = (15 * dragVelocity + 1000 / dt) / 16;
   dragLastAt = now; dragDir = dir;
   const skip = skipFromVelocity(dragVelocity);
+  if (dragVelocity >= 6) showLetter(); // fast drag only, same gate as wheel
   if (isSelected && !playing) scrollBackside(dir, skip); // backside list: velocity skip
   else step(dir, 1); // CoverFlow: exactly ±1 per drag tick, velocity ignored
 }
@@ -376,7 +377,6 @@ function dragMove(x, y) {
       dragStep(dir);
       dragLastAngle = ang;
     }
-    if (Math.abs(ang - dragStartAngle) > 120) showLetter();
     return; // selected/playing covers step only via the angular tick above
   } else {
     scrollY = dragStartScroll - d; clampScrollY();
