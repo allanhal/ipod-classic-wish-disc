@@ -365,11 +365,13 @@ function dragMove(x, y) {
     // < 0 = counter-clockwise = backwardscroll (-1). One tick per threshold
     // (15° mouse / 23° touch); velocity skip only on the backside list.
     const ang = angleOf(x, y);
-    let delta = ang - dragLastAngle;
-    if (delta > 180) delta -= 360; else if (delta < -180) delta += 360;
+    // Reference getScrollDirection: raw delta (no ±180 wrap); a delta beyond
+    // 2×threshold (a near-full-circle spin) reverses the direction for this tick.
+    const delta = ang - dragLastAngle;
     if (Math.abs(delta) > dragAngleThreshold) {
       dragScrolled = true; // hasScrolled: suppresses the press on pan end
-      dragStep(delta > 0 ? 1 : -1);
+      const dir = Math.abs(delta) > dragAngleThreshold * 2 ? (delta > 0 ? -1 : 1) : (delta > 0 ? 1 : -1);
+      dragStep(dir);
       dragLastAngle = ang;
     }
     if (Math.abs(ang - dragStartAngle) > 120) showLetter();
