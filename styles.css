@@ -108,6 +108,7 @@ body {
    absolute covers, midpoint-centered active cover, ±70° sides pushed back */
 .coverflow-container {
   position: relative;
+  z-index: 2; /* Reference AlbumsContainer: z-index 2 — above NowPlayingContainer (1) and InfoContainer (0) */
   height: 100%;
   padding-top: 20px;
   perspective: 500px;
