@@ -183,7 +183,7 @@ body {
 .cover-item .backside .backside-list { flex: 1; width: 100%; overflow: auto; -webkit-overflow-scrolling: touch; }
 .cover-item .backside .backside-list div[data-track] { display: flex; align-items: center; overflow: auto; }
 /* Reference SelectableListItem: LabelContainer flex:1, Label 14px, Sublabel 12px rgb(100,100,100), padding XXS */
-.cover-item .backside .backside-list .track-label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 8px; }
+.cover-item .backside .backside-list .track-label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 16px; /* Reference LabelContainer: padding-right Unit.MD (1rem) */ }
 .cover-item .backside .backside-list .label { display: block; margin: 0; padding: 4px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cover-item .backside .backside-list .sublabel { display: block; margin: -4px 0 0; padding: 0 4px 4px; font-size: 12px; font-weight: normal; color: rgb(100, 100, 100); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cover-item .backside .backside-list div.selected-track { background: linear-gradient(rgb(60, 184, 255) 0%, rgb(52, 122, 181) 100%); color: #fff; }
@@ -191,7 +191,7 @@ body {
 .cover-item .backside .backside-list div.selected-track .label,
 .cover-item .backside .backside-list div.selected-track .sublabel { color: #fff; }
 /* Reference SelectableListItem Icon: svg arrow, margin-left: auto (no size set) */
-.cover-item .backside .backside-list .track-arrow { margin-left: auto; margin-right: 4px; width: 24px; height: 24px; }
+.cover-item .backside .backside-list .track-arrow { margin-left: auto; width: 24px; height: 24px; /* Reference Icon: margin-left auto only, no margin-right */ }
 
 /* Now Playing (reference: NowPlayingContainer inset: 20px 0 0, z-index: 1;
    MetadataContainer: flex, height 70%, perspective 1000px; artwork hidden
