@@ -182,9 +182,9 @@ function render() {
           if (+el.dataset.index !== selected) { isSelected = false; playing = false; moveTo(+el.dataset.index); return; }
           if (isSelected && !playing && surface.querySelector(".backside-list")) {
             // Reference BacksideContent/SelectableList: centerclick plays the
-            // active track. A tap on a specific track row selects that row first.
-            const row = e.target.closest("[data-track]");
-            if (row) backsideIndex = +row.dataset.track;
+            // currently scrolled track (activeIndex from useSelectableList).
+            // A tap on a row does not change the selection — only wheel/drag/
+            // keyboard scroll moves it.
             playing = true; render(); return;
           }
           selectCurrent();
