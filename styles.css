@@ -220,7 +220,7 @@ body {
 .now-playing .np-meta {
   display: flex;
   height: 70%;
-  padding: 0 12px;
+  padding: 0 8px; /* Reference MetadataContainer: padding 0 Unit.XS (0.5rem = 8px) */
   perspective: 1000px;
 }
 .now-playing .np-artwork {
