@@ -297,7 +297,6 @@ function scrollBy(deltaX, deltaY) {
   if (dir !== wheelDir) wheelAccum = 0;
   wheelDir = dir;
   wheelAccum += delta;
-  if (Math.abs(delta) >= 120) showLetter();
   if (Math.abs(wheelAccum) < 40) return; // no tick yet — velocity untouched
   wheelScrolled = true; // a tick happened: suppress the next press, like hasScrolled
   const stepDir = wheelAccum > 0 ? 1 : -1;
@@ -310,6 +309,7 @@ function scrollBy(deltaX, deltaY) {
   else if (dt > 0) wheelVelocity = (15 * wheelVelocity + 1000 / dt) / 16;
   lastWheelAt = now; lastTickDir = stepDir;
   const skip = skipFromVelocity(wheelVelocity);
+  if (wheelVelocity >= 6) showLetter(); // fast spin only (reference accelerated scrolling)
   wheelAccum = 0;
   if (isSelected && !playing) { // BacksideContent SelectableList (useScrollHandler): velocity skip
     scrollBackside(stepDir, skip);
