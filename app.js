@@ -208,7 +208,13 @@ function render() {
     if (cfFooter && cfFooterKey === footerKey && surface.contains(cfFooter)) {
       // keep existing footer; its fade animation does not replay
     } else {
-      if (cfFooter) cfFooter.remove();
+      // Reference AnimatePresence: keep the outgoing footer for its 0.3s
+      // fade-out while the incoming footer fades in, then remove it.
+      if (cfFooter && surface.contains(cfFooter)) {
+        const outgoing = cfFooter;
+        outgoing.classList.add("fading-out");
+        setTimeout(() => { if (outgoing.isConnected) outgoing.remove(); }, 320);
+      }
       const footer = document.createElement("div");
       if (playing) {
         footer.className = "now-playing";

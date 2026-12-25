@@ -263,6 +263,10 @@ body {
 }
 .info-container h3:first-of-type { margin-top: 8px; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+/* Reference AnimatePresence: the outgoing footer fades out (closing, 0.3s)
+   while the incoming footer fades in — not an instant replacement. */
+.info-container.fading-out, .now-playing.fading-out { animation: fadeOut .3s ease forwards; pointer-events: none; }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
 
 /* Detail */
 .detail { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 18px; text-align: center; }
