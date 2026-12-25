@@ -212,29 +212,6 @@ function bindSplit() {
     r.addEventListener("click", () => moveTo(+r.dataset.index));
   });
 }
-function bindCoverflow() {
-  surface.querySelectorAll(".cover-item").forEach(el => {
-    el.addEventListener("click", (e) => {
-      // Reference ClickWheel handlePanEnd: a press is a click only if it
-      // scrolled less than the pan threshold (5px mouse / 15px touch).
-      // Reference handlePanEnd: press only if !hasScrolled AND final offset < panThreshold
-  if (dragScrolled || dragDist >= dragPanThreshold || wheelScrolled) { dragDist = 0; dragScrolled = false; wheelScrolled = false; return; } // a pan / wheel tick, not a press
-      // Reference: centerclick plays the CURRENT active track
-      // (useOptionSelect reads optionsRef[indexRef] — the backsideIndex),
-      // not whichever row was clicked. Clicking any row is a center-click.
-      if (isSelected && !playing && surface.querySelector(".backside-list")) {
-        playing = true;
-        render();
-        return;
-      }
-      // Reference: centerclick is global — selectAlbum() always selects
-      // activeIndex (not the clicked cover), and BacksideContent.handleSelect
-      // always plays when selected. Side covers change only via scroll.
-      selectCurrent();
-    });
-  });
-}
-
 function moveTo(index) {
   selected = Math.max(0, Math.min(index, filtered().length - 1));
   if (view === "split") {
