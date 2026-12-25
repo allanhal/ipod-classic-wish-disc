@@ -196,8 +196,9 @@ body {
 .cover-item .backside .backside-list div.selected-track .track-label { padding-right: 0; }
 .cover-item .backside .backside-list div.selected-track .label,
 .cover-item .backside .backside-list div.selected-track .sublabel { color: #fff; }
-/* Reference SelectableListItem Icon: svg arrow, margin-left: auto (no size set) */
-.cover-item .backside .backside-list .track-arrow { margin-left: auto; width: 24px; height: 24px; /* Reference Icon: margin-left auto only, no margin-right */ }
+/* Reference SelectableListItem Icon: svg arrow, margin-left: auto; width/height
+   are `auto` when $size is unset (only the volume icon sets $size=16) */
+.cover-item .backside .backside-list .track-arrow { margin-left: auto; width: auto; height: auto; }
 
 /* Now Playing (reference: NowPlayingContainer inset: 20px 0 0, z-index: 1;
    MetadataContainer: flex, height 70%, perspective 1000px; artwork hidden
