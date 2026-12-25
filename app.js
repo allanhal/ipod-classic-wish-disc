@@ -260,6 +260,7 @@ function scrollBy(deltaX, deltaY) {
 let dragging = false, dragStart = 0, dragStartX = 0, dragStartY = 0, dragStartScroll = 0, dragDist = 0;
 let dragPanThreshold = 5; // ClickWheel PAN_THRESHOLD (mouse) / TOUCH_PAN_THRESHOLD (touch)
 let dragLastAt = 0, dragVelocity = 0, dragDir = 0;
+let dragAngleThreshold = 15, dragLastAngle = 0, dragStartAngle = 0; // ClickWheel ANGLE_OFFSET_THRESHOLD (mouse) / TOUCH (touch)
 function dragStep(dir) {
   const now = Date.now();
   const dt = now - dragLastAt;
@@ -270,15 +271,21 @@ function dragStep(dir) {
   if (isSelected && !playing) scrollBackside(dir, skip); // backside list: velocity skip
   else step(dir, 1); // CoverFlow: exactly ±1 per drag tick, velocity ignored
 }
+function angleOf(x, y) {
+  const r = lcd.getBoundingClientRect();
+  return Math.atan2(y - (r.top + r.height / 2), x - (r.left + r.width / 2)) * 180 / Math.PI;
+}
 function startDrag(x, y, target, pointerType) {
   if (target && target.closest && target.closest("button")) return; // let buttons click normally
   // Reference ClickWheel handlePanStart: touch uses TOUCH_PAN_THRESHOLD (15),
   // other pointer types use PAN_THRESHOLD (5).
   dragPanThreshold = pointerType === "touch" ? 15 : 5;
+  dragAngleThreshold = pointerType === "touch" ? 23 : 15; // TOUCH_ANGLE_OFFSET_THRESHOLD / ANGLE_OFFSET_THRESHOLD
   dragging = true; dragDist = 0;
   dragStartX = x; dragStartY = y;
   dragStart = view === "coverflow" ? x : y;
   dragStartScroll = scrollY;
+  dragLastAngle = dragStartAngle = angleOf(x, y);
 }
 function dragMove(x, y) {
   if (!dragging) return;
@@ -287,29 +294,20 @@ function dragMove(x, y) {
   // press start (sqrt(dx²+dy²)), not max-axis — a vertical drag must count
   // toward pan suppression just as a horizontal one does.
   dragDist = Math.max(dragDist, Math.hypot(x - dragStartX, y - dragStartY));
-  if (view === "coverflow" && isSelected && !playing) { // backside track drag
-    // Reference ClickWheel pan is angular (both axes matter): dominant-axis
-    // drag, one tick per ~40px — same mapping as the cover-flow branch.
-    const dx = x - dragStartX, dy = y - dragStartY;
-    if (Math.abs(dx) >= Math.abs(dy)) {
-      if (Math.abs(dx) > 40) { dragStep(dx > 0 ? -1 : 1); dragStartX = x; dragStartY = y; }
-    } else {
-      if (Math.abs(dy) > 40) { dragStep(dy < 0 ? 1 : -1); dragStartX = x; dragStartY = y; }
-    }
-    return;
-  }
-  if (isSelected) return;
   if (view === "coverflow") {
-    // Dominant-axis drag: horizontal (right=backward, left=forward) or
-    // vertical (up=forward, down=backward), one tick per ~40px.
-    const dx = x - dragStartX, dy = y - dragStartY;
-    if (Math.abs(dx) >= Math.abs(dy)) {
-      if (Math.abs(dx) > 40) { dragStep(dx > 0 ? -1 : 1); dragStartX = x; dragStartY = y; }
-      if (Math.abs(dx) > 120) showLetter();
-    } else {
-      if (Math.abs(dy) > 40) { dragStep(dy < 0 ? 1 : -1); dragStartX = x; dragStartY = y; }
-      if (Math.abs(dy) > 120) showLetter();
+    // Reference ClickWheel handlePan: angular pan around the screen centre.
+    // getScrollDirection: angleDelta > 0 = clockwise = forwardscroll (+1),
+    // < 0 = counter-clockwise = backwardscroll (-1). One tick per threshold
+    // (15° mouse / 23° touch); velocity skip only on the backside list.
+    const ang = angleOf(x, y);
+    let delta = ang - dragLastAngle;
+    if (delta > 180) delta -= 360; else if (delta < -180) delta += 360;
+    if (Math.abs(delta) > dragAngleThreshold) {
+      dragStep(delta > 0 ? 1 : -1);
+      dragLastAngle = ang;
     }
+    if (Math.abs(ang - dragStartAngle) > 120) showLetter();
+    return; // selected/playing covers step only via the angular tick above
   } else {
     scrollY = dragStartScroll - d; clampScrollY();
     selected = Math.round(scrollY / ROW_H);
