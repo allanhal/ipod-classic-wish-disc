@@ -138,8 +138,9 @@ function render() {
               : `translateX(${offset}px) scale(1.1) translateZ(-65px) rotateY(${i < selected ? "70deg" : "-70deg"})`;
           // Reference SelectableListItem: Label (track name) + Sublabel (track number),
           // active row gets the arrow icon on the right (arrow_right.svg)
+          // Reference BacksideContent: header + SelectableList only — no footer
           const inner = isActive && isSelected && !playing
-            ? `<div class="backside"><div class="backside-header"><b>${x.title}</b><span>${x.artist}</span></div><div class="backside-list">${x.genres.map((g, i) => `<div class="${i === backsideIndex ? "selected-track" : ""}" data-track="${i}"><div class="track-label"><span class="label">${g}</span><span class="sublabel">${String(i + 1).padStart(2, "0")}</span></div>${i === backsideIndex ? '<span class="track-arrow" aria-hidden="true">›</span>' : ""}</div>`).join("")}</div><div class="backside-footer"><span>${x.format}</span><a class="discogs" href="${x.discogs}" target="_blank" rel="noopener">Discogs ↗</a></div></div>`
+            ? `<div class="backside"><div class="backside-header"><b>${x.title}</b><span>${x.artist}</span></div><div class="backside-list">${x.genres.map((g, i) => `<div class="${i === backsideIndex ? "selected-track" : ""}" data-track="${i}"><div class="track-label"><span class="label">${g}</span><span class="sublabel">${String(i + 1).padStart(2, "0")}</span></div>${i === backsideIndex ? '<span class="track-arrow" aria-hidden="true">›</span>' : ""}</div>`).join("")}</div></div>`
             : `<img class="artwork" src="${x.cover}" alt="${x.title}">`;
           return `<div class="cover-item${isActive ? " selected" : ""}${isPlaying ? " playing" : ""}${isActive && isSelected ? " flipped" : ""}" data-index="${i}" style="z-index: ${1 - Math.abs(i - selected)}; ${playing && !isActive ? "opacity: 0;" : ""} transform: ${transform}">${inner}</div>`;
         }).join("")}
