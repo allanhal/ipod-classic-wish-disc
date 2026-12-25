@@ -135,7 +135,8 @@ body {
   transform-style: preserve-3d;
   cursor: pointer;
   /* overflow must stay visible so the expanded backside panel is not clipped */
-  box-shadow: 0 10px 24px rgba(0,0,0,.22);
+  /* Reference Container: no box-shadow — covers sit in perspective, not on a surface */
+  background-size: cover;
   -webkit-box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(70%, transparent), to(rgba(240,240,240,.2)));
 }
 /* Reference: active cover transition 0.3s */
@@ -147,6 +148,7 @@ body {
 .cover-item.playing img.artwork { opacity: 1; }
 .cover-item.playing { -webkit-box-reflect: none; }
 .cover-item img.artwork {
+  z-index: 0; /* Reference Artwork: z-index 0 */
   position: absolute;
   width: 8em; height: 8em;
   object-fit: cover;
