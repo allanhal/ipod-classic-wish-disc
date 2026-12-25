@@ -231,16 +231,16 @@ function scrollBy(delta) {
   const stepDir = wheelAccum > 0 ? 1 : -1;
   const skip = skipFromVelocity(wheelVelocity);
   wheelAccum = 0;
-  if (isSelected && !playing) { // BacksideContent SelectableList: scroll moves the track, not the cover
+  if (isSelected && !playing) { // BacksideContent SelectableList (useScrollHandler): velocity skip
     scrollBackside(stepDir, skip);
   } else if (!isSelected && !playing) {
-    step(stepDir, skip);
+    step(stepDir, 1); // CoverFlow forwardScroll/backwardScroll: exactly ±1, velocity ignored
   }
 }
 
-// Drag: discrete stepping — one tick per ~40px drag, with the same velocity
-// skip as the wheel (reference ClickWheel.handlePan: EMA 1000/dt, reset on
-// direction change or >250ms gap, VELOCITY_SKIP_THRESHOLDS), not a fixed 1 step.
+// Drag: one tick per ~40px drag. Velocity skip (EMA 1000/dt, reset on
+// direction change or >250ms gap, VELOCITY_SKIP_THRESHOLDS) applies only to
+// the backside SelectableList (useScrollHandler); CoverFlow steps exactly ±1.
 let dragging = false, dragStart = 0, dragStartScroll = 0, dragDist = 0;
 let dragLastAt = 0, dragVelocity = 0, dragDir = 0;
 function dragStep(dir) {
@@ -250,8 +250,8 @@ function dragStep(dir) {
   else if (dt > 0) dragVelocity = (15 * dragVelocity + 1000 / dt) / 16;
   dragLastAt = now; dragDir = dir;
   const skip = skipFromVelocity(dragVelocity);
-  if (isSelected && !playing) scrollBackside(dir, skip);
-  else step(dir, skip);
+  if (isSelected && !playing) scrollBackside(dir, skip); // backside list: velocity skip
+  else step(dir, 1); // CoverFlow: exactly ±1 per drag tick, velocity ignored
 }
 function startDrag(x, y, target) {
   if (target && target.closest && target.closest("button")) return; // let buttons click normally
