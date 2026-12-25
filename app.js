@@ -249,7 +249,7 @@ function scrollBy(delta) {
 // Drag: one tick per ~40px drag. Velocity skip (EMA 1000/dt, reset on
 // direction change or >250ms gap, VELOCITY_SKIP_THRESHOLDS) applies only to
 // the backside SelectableList (useScrollHandler); CoverFlow steps exactly ±1.
-let dragging = false, dragStart = 0, dragStartScroll = 0, dragDist = 0;
+let dragging = false, dragStart = 0, dragStartX = 0, dragStartY = 0, dragStartScroll = 0, dragDist = 0;
 let dragLastAt = 0, dragVelocity = 0, dragDir = 0;
 function dragStep(dir) {
   const now = Date.now();
@@ -264,6 +264,7 @@ function dragStep(dir) {
 function startDrag(x, y, target) {
   if (target && target.closest && target.closest("button")) return; // let buttons click normally
   dragging = true; dragDist = 0;
+  dragStartX = x; dragStartY = y;
   dragStart = view === "coverflow" ? x : y;
   dragStartScroll = scrollY;
 }
@@ -281,8 +282,16 @@ function dragMove(x, y) {
   }
   if (isSelected) return;
   if (view === "coverflow") {
-    if (Math.abs(d) > 40) { dragStep(d > 0 ? -1 : 1); dragStart = view === "coverflow" ? x : y; }
-    if (Math.abs(d) > 120) showLetter();
+    // Dominant-axis drag: horizontal (right=backward, left=forward) or
+    // vertical (up=forward, down=backward), one tick per ~40px.
+    const dx = x - dragStartX, dy = y - dragStartY;
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      if (Math.abs(dx) > 40) { dragStep(dx > 0 ? -1 : 1); dragStartX = x; dragStartY = y; }
+      if (Math.abs(dx) > 120) showLetter();
+    } else {
+      if (Math.abs(dy) > 40) { dragStep(dy < 0 ? 1 : -1); dragStartX = x; dragStartY = y; }
+      if (Math.abs(dy) > 120) showLetter();
+    }
   } else {
     scrollY = dragStartScroll - d; clampScrollY();
     selected = Math.round(scrollY / ROW_H);
