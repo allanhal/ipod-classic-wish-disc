@@ -205,8 +205,8 @@ body {
   z-index: 1;
   height: calc(100% - 20px);
   overflow: hidden;
-  /* Reference: AnimatePresence fade (0.3s) on NowPlayingContainer */
-  animation: fadeIn .3s ease;
+  /* Reference fade: opening is instant (no transition on open); only the
+     exit (closing) animates over 0.3s — handled by .fading-out below */
 }
 .now-playing .np-meta {
   display: flex;
@@ -245,8 +245,8 @@ body {
   padding-bottom: 16px;
   text-align: center;
   z-index: 0;
-  /* Reference: AnimatePresence fade (0.3s) on the container itself, not per h3 */
-  animation: fadeIn .3s ease;
+  /* Reference fade: opening is instant (no transition on open); only the
+     exit (closing) animates over 0.3s — handled by .fading-out below */
 }
 .info-container h3 {
   margin: 0; padding: 0 16px;
@@ -262,9 +262,8 @@ body {
   word-break: break-word;
 }
 .info-container h3:first-of-type { margin-top: 8px; }
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-/* Reference AnimatePresence: the outgoing footer fades out (closing, 0.3s)
-   while the incoming footer fades in — not an instant replacement. */
+/* Reference AnimatePresence: only the outgoing footer fades out (closing,
+   0.3s); the incoming footer opens instantly. */
 .info-container.fading-out, .now-playing.fading-out { animation: fadeOut .3s ease forwards; pointer-events: none; }
 @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
 
