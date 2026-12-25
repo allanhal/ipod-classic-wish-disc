@@ -222,7 +222,10 @@ function scrollBackside(dir, skip = 1) {
 function skipFromVelocity(v) {
   return v >= 14 ? 8 : v >= 10 ? 5 : v >= 6 ? 3 : 1;
 }
-function scrollBy(delta) {
+function scrollBy(deltaX, deltaY) {
+  // Dominant axis: a horizontal wheel spin (deltaX) must step covers the
+  // same way a vertical spin (deltaY) does, not be dropped.
+  const delta = Math.abs(deltaX) > Math.abs(deltaY) ? deltaX : deltaY;
   const now = Date.now();
   const dir = delta > 0 ? 1 : -1;
   const dt = now - lastWheelAt;
@@ -310,7 +313,7 @@ function endDrag() {
   if (view === "split") moveTo(selected);
 }
 
-lcd.addEventListener("wheel", e => { e.preventDefault(); scrollBy(e.deltaY); }, { passive: false });
+lcd.addEventListener("wheel", e => { e.preventDefault(); scrollBy(e.deltaX, e.deltaY); }, { passive: false });
 lcd.addEventListener("pointerdown", e => startDrag(e.clientX, e.clientY, e.target));
 lcd.addEventListener("pointermove", e => dragMove(e.clientX, e.clientY));
 lcd.addEventListener("pointerup", endDrag);
