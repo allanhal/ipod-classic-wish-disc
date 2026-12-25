@@ -170,6 +170,7 @@ body {
 .cover-item .backside .backside-list span.selected-track { background: linear-gradient(rgb(60, 184, 255) 0%, rgb(52, 122, 181) 100%); color: #fff; }
 .cover-item .backside .backside-list span.selected-track::after { content: "›"; margin-left: auto; padding-left: 8px; }
 .cover-item .backside .discogs { color: var(--accent); font-weight: 600; font-size: 14px; padding: 4px 0; }
+.cover-item .backside .backside-footer { flex-shrink: 0; display: flex; gap: 8px; align-items: center; padding: 4px 8px; border-top: 1px solid #e5e5e5; font-size: 13px; }
 /* Now Playing (reference: NowPlayingContainer inset: 20px 0 0, z-index: 1;
    MetadataContainer: flex, height 70%, perspective 1000px; artwork hidden
    (hideArtwork), info right of it */
