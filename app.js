@@ -160,7 +160,11 @@ function render() {
       // Reference SelectableListItem: Label (track name) + Sublabel (track number),
       // active row gets the arrow icon on the right (arrow_right.svg)
       // Reference BacksideContent: header + SelectableList only — no footer
-      const innerKey = `${isActive}|${isSelected}|${playing}|${backsideIndex}|${x.title}`;
+      // Reference fadeScale exit: when a flipped cover leaves the backside
+      // state (unselect or playing), the backside fades/scales out over 0.3s
+      // instead of disappearing instantly. Keep it one render, then re-render.
+      const isUnflip = isActive && prevFlipped && !(isActive && isSelected && !playing);
+      const innerKey = `${isActive}|${isSelected}|${playing}|${backsideIndex}|${x.title}|${isUnflip ? 'out' : ''}`;
       let el = cfEls.get(i);
       if (!el) {
         el = document.createElement("div");
@@ -190,9 +194,11 @@ function render() {
       if (cfInnerKey.get(i) !== innerKey) {
         cfInnerKey.set(i, innerKey);
         if (isActive && isSelected && !playing && !prevFlipped) backsideMountAt = Date.now(); // backside first mount only (reference mountDelay is one-time)
-        el.innerHTML = isActive && isSelected && !playing
-          ? `<div class="backside"><div class="backside-header"><b>${x.title}</b><span>${x.artist}</span></div><div class="backside-list">${x.genres.map((g, gi) => `<div class="${gi === backsideIndex ? "selected-track" : ""}" data-track="${gi}"><div class="track-label"><span class="label">${g}</span><span class="sublabel">${String(gi + 1).padStart(2, "0")}</span></div>${gi === backsideIndex ? '<svg class="track-arrow" aria-hidden="true" viewBox="0 0 24 24"><path fill="white" d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>' : ""}</div>`).join("")}</div></div>`
+        const backsideHTML = `<div class="backside${isUnflip ? ' fading-out' : ''}"><div class="backside-header"><b>${x.title}</b><span>${x.artist}</span></div><div class="backside-list">${x.genres.map((g, gi) => `<div class="${gi === backsideIndex ? "selected-track" : ""}" data-track="${gi}"><div class="track-label"><span class="label">${g}</span><span class="sublabel">${String(gi + 1).padStart(2, "0")}</span></div>${gi === backsideIndex ? '<svg class="track-arrow" aria-hidden="true" viewBox="0 0 24 24"><path fill="white" d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>' : ""}</div>`).join("")}</div></div>`;
+        el.innerHTML = (isActive && isSelected && !playing) || isUnflip
+          ? backsideHTML
           : `<img class="artwork" src="${x.cover}" alt="${x.title}">`;
+        if (isUnflip) setTimeout(() => { if (!isSelected || playing) render(); }, 320); // clear after fadeScale exit
       }
     });
     cfEls.forEach((el, i) => { if (!visible.has(i)) { el.remove(); cfEls.delete(i); cfInnerKey.delete(i); } });

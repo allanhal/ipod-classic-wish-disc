@@ -166,6 +166,12 @@ body {
   from { transform: rotateY(180deg) scale(.3); opacity: 0; }
   to { transform: rotateY(180deg) scale(1); opacity: 1; }
 }
+/* Reference fadeScale closing: scale 1 -> 0.3, opacity 1 -> 0, 0.3s tween */
+.cover-item .backside.fading-out { animation: fadeScaleOut .3s ease forwards; }
+@keyframes fadeScaleOut {
+  from { transform: rotateY(180deg) scale(1); opacity: 1; }
+  to { transform: rotateY(180deg) scale(.3); opacity: 0; }
+}
 .cover-item .backside .backside-header {
   flex-shrink: 0; padding: 4px 8px;
   background: linear-gradient(to bottom, #6585ad, #789ab3);
