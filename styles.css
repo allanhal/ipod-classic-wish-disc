@@ -109,6 +109,8 @@ body {
 .coverflow-container {
   position: relative;
   z-index: 2; /* Reference AlbumsContainer: z-index 2 — above NowPlayingContainer (1) and InfoContainer (0) */
+  display: flex;
+  flex-wrap: nowrap;
   height: 100%;
   padding-top: 20px;
   perspective: 500px;
@@ -186,9 +188,10 @@ body {
 .now-playing {
   position: absolute;
   top: 20px; left: 0; right: 0;
-  /* Reference: NowPlayingContainer z-index: 1, below AlbumsContainer (z-index: 2) —
-     the playing cover (z-index: 1) must paint above this container, not below it */
-  z-index: 0;
+  /* Reference: NowPlayingContainer z-index: 1, below AlbumsContainer (z-index: 2).
+     As a sibling (not a child) of .coverflow-container, this z-index now
+     actually competes with the container's z-index: 2. */
+  z-index: 1;
   height: calc(100% - 20px);
   overflow: hidden;
   animation: fadeIn .35s ease;

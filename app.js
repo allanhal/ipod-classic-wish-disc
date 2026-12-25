@@ -145,10 +145,10 @@ function render() {
             : `<img class="artwork" src="${x.cover}" alt="${x.title}">`;
           return `<div class="cover-item${isActive ? " selected" : ""}${isPlaying ? " playing" : ""}${isActive && isSelected ? " flipped" : ""}" data-index="${i}" style="z-index: ${1 - Math.abs(i - selected)}; ${playing && !isActive ? "opacity: 0;" : ""} transform: ${transform}">${inner}</div>`;
         }).join("")}
-        ${playing
-          ? `<div class="now-playing"><div class="np-meta"><div class="np-artwork"><img src="${list[selected].cover}" alt="${list[selected].title} album artwork"></div><div class="np-info"><div class="np-title">${list[selected].genres[backsideIndex] || list[selected].title}</div><div class="np-sub">${list[selected].artist}</div><div class="np-sub">${list[selected].title}</div></div></div></div>`
-          : `<div class="info-container"><h3>${list[selected].title}</h3><h3>${list[selected].artist}</h3></div>`}
-      </div>`;
+      </div>
+      ${playing
+        ? `<div class="now-playing"><div class="np-meta"><div class="np-artwork"><img src="${list[selected].cover}" alt="${list[selected].title} album artwork"></div><div class="np-info"><div class="np-title">${list[selected].genres[backsideIndex] || list[selected].title}</div><div class="np-sub">${list[selected].artist}</div><div class="np-sub">${list[selected].title}</div></div></div></div>`
+        : `<div class="info-container"><h3>${list[selected].title}</h3><h3>${list[selected].artist}</h3></div>`}`;
     bindCoverflow();
     // Reference useScrollIntoView (SelectableList mountDelay: 350ms):
     // scrollIntoView({block:"nearest"}) — only scroll when the active row is
