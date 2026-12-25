@@ -177,7 +177,9 @@ function bindSplit() {
 function bindCoverflow() {
   surface.querySelectorAll(".cover-item").forEach(el => {
     el.addEventListener("click", (e) => {
-      if (dragDist > 30) { dragDist = 0; return; } // a drag, not a tap
+      // Reference ClickWheel handlePanEnd: a press is a click only if it
+      // scrolled less than the pan threshold (5px mouse / 15px touch).
+      if (dragDist >= dragPanThreshold) { dragDist = 0; return; } // a pan, not a press
       // Reference BacksideContent: center-click on a track plays that track
       // (handleSelect -> setPlayingAlbum(true)), not just any Select.
       const track = e.target.closest(".backside-list div[data-track]");
@@ -257,6 +259,7 @@ function scrollBy(deltaX, deltaY) {
 // direction change or >250ms gap, VELOCITY_SKIP_THRESHOLDS) applies only to
 // the backside SelectableList (useScrollHandler); CoverFlow steps exactly ±1.
 let dragging = false, dragStart = 0, dragStartX = 0, dragStartY = 0, dragStartScroll = 0, dragDist = 0;
+let dragPanThreshold = 5; // ClickWheel PAN_THRESHOLD (mouse) / TOUCH_PAN_THRESHOLD (touch)
 let dragLastAt = 0, dragVelocity = 0, dragDir = 0;
 function dragStep(dir) {
   const now = Date.now();
@@ -268,8 +271,11 @@ function dragStep(dir) {
   if (isSelected && !playing) scrollBackside(dir, skip); // backside list: velocity skip
   else step(dir, 1); // CoverFlow: exactly ±1 per drag tick, velocity ignored
 }
-function startDrag(x, y, target) {
+function startDrag(x, y, target, pointerType) {
   if (target && target.closest && target.closest("button")) return; // let buttons click normally
+  // Reference ClickWheel handlePanStart: touch uses TOUCH_PAN_THRESHOLD (15),
+  // other pointer types use PAN_THRESHOLD (5).
+  dragPanThreshold = pointerType === "touch" ? 15 : 5;
   dragging = true; dragDist = 0;
   dragStartX = x; dragStartY = y;
   dragStart = view === "coverflow" ? x : y;
@@ -318,7 +324,7 @@ function endDrag() {
 }
 
 lcd.addEventListener("wheel", e => { e.preventDefault(); scrollBy(e.deltaX, e.deltaY); }, { passive: false });
-lcd.addEventListener("pointerdown", e => startDrag(e.clientX, e.clientY, e.target));
+lcd.addEventListener("pointerdown", e => startDrag(e.clientX, e.clientY, e.target, e.pointerType));
 lcd.addEventListener("pointermove", e => dragMove(e.clientX, e.clientY));
 lcd.addEventListener("pointerup", endDrag);
 
