@@ -335,9 +335,11 @@ function dragStep(dir) {
   if (isSelected && !playing) scrollBackside(dir, skip); // backside list: velocity skip
   else step(dir, 1); // CoverFlow: exactly ±1 per drag tick, velocity ignored
 }
+// Reference getAngleBetweenPoints: Math.round(atan2(...) * 180 / PI) — integer
+// degrees, so a delta of exactly the threshold (15°/23°) does not tick.
 function angleOf(x, y) {
   const r = lcd.getBoundingClientRect();
-  return Math.atan2(y - (r.top + r.height / 2), x - (r.left + r.width / 2)) * 180 / Math.PI;
+  return Math.round(Math.atan2(y - (r.top + r.height / 2), x - (r.left + r.width / 2)) * 180 / Math.PI);
 }
 function startDrag(x, y, target, pointerType) {
   if (target && target.closest && target.closest("button")) return; // let buttons click normally
