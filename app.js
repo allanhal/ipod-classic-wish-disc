@@ -47,7 +47,7 @@ let scrollY = 0; // continuous vertical scroll (split)
 let isSelected = false; // active cover flipped to its backside (CoverFlow's selectedAlbum)
 let playing = false; // CoverFlow's playingAlbum: Select on the backside enters Now Playing
 let wheelAccum = 0;
-let lastWheelAt = 0, wheelVelocity = 0, wheelDir = 0; // reference ClickWheel: EMA velocity (ticks/sec), reset on direction change / >250ms gap
+let lastWheelAt = 0, wheelVelocity = 0, wheelDir = 0, lastTickDir = 0; // reference ClickWheel: EMA velocity (ticks/sec), reset on direction change / >250ms gap
 let letterTimer = null;
 let backsideIndex = 0; // reference BacksideContent's SelectableList activeIndex
 
@@ -228,18 +228,22 @@ function scrollBy(deltaX, deltaY) {
   const delta = Math.abs(deltaX) > Math.abs(deltaY) ? deltaX : deltaY;
   const now = Date.now();
   const dir = delta > 0 ? 1 : -1;
-  const dt = now - lastWheelAt;
-  // Reference ClickWheel: a direction change or a >250ms gap starts a fresh
-  // tick — stale accumulated delta from the previous spin must not carry over.
-  if (dir !== wheelDir || lastWheelAt === 0 || dt > 250) {
-    wheelVelocity = 0;
-    wheelAccum = 0;
-  } else if (dt > 0) wheelVelocity = (15 * wheelVelocity + 1000 / dt) / 16;
-  lastWheelAt = now; wheelDir = dir;
+  // Reference ClickWheel: direction change discards accumulated delta so a
+  // reversed spin does not cancel the previous one.
+  if (dir !== wheelDir) wheelAccum = 0;
+  wheelDir = dir;
   wheelAccum += delta;
   if (Math.abs(delta) >= 120) showLetter();
-  if (Math.abs(wheelAccum) < 40) return;
+  if (Math.abs(wheelAccum) < 40) return; // no tick yet — velocity untouched
   const stepDir = wheelAccum > 0 ? 1 : -1;
+  // Reference ClickWheel velocity is computed only when a tick fires:
+  // raw = 1000/dt since the previous tick, EMA (15*prev+raw)/16, reset on
+  // direction change or gap > 250ms. Per-event velocity (wheel events fire
+  // far faster than ticks) would inflate raw and always skip 8.
+  const dt = lastWheelAt === 0 ? 0 : now - lastWheelAt;
+  if (stepDir !== lastTickDir || lastWheelAt === 0 || dt > 250) wheelVelocity = 0;
+  else if (dt > 0) wheelVelocity = (15 * wheelVelocity + 1000 / dt) / 16;
+  lastWheelAt = now; lastTickDir = stepDir;
   const skip = skipFromVelocity(wheelVelocity);
   wheelAccum = 0;
   if (isSelected && !playing) { // BacksideContent SelectableList (useScrollHandler): velocity skip
@@ -306,7 +310,7 @@ function endDrag() {
   // Reference ClickWheel handlePanEnd: reset velocity, last tick time, and
   // direction when a pan/wheel press ends, so a later slow spin can't inherit
   // a stale fast-spin velocity (and any accumulated wheel delta is discarded).
-  wheelVelocity = 0; lastWheelAt = 0; wheelDir = 0; wheelAccum = 0;
+  wheelVelocity = 0; lastWheelAt = 0; wheelDir = 0; lastTickDir = 0; wheelAccum = 0;
   dragVelocity = 0; dragLastAt = 0; dragDir = 0;
   if (!dragging) return;
   dragging = false;
