@@ -47,6 +47,7 @@ let scrollY = 0; // continuous vertical scroll (split)
 let isSelected = false; // active cover flipped to its backside (CoverFlow's selectedAlbum)
 let playing = false; // CoverFlow's playingAlbum: Select on the backside enters Now Playing
 let wheelAccum = 0;
+let wheelScrolled = false; // ClickWheel handlePanEnd: a press after a wheel tick is not a click
 let lastWheelAt = 0, wheelVelocity = 0, wheelDir = 0, lastTickDir = 0; // reference ClickWheel: EMA velocity (ticks/sec), reset on direction change / >250ms gap
 let letterTimer = null;
 let backsideIndex = 0; // reference BacksideContent's SelectableList activeIndex
@@ -180,7 +181,7 @@ function bindCoverflow() {
       // Reference ClickWheel handlePanEnd: a press is a click only if it
       // scrolled less than the pan threshold (5px mouse / 15px touch).
       // Reference handlePanEnd: press only if !hasScrolled AND final offset < panThreshold
-  if (dragScrolled || dragDist >= dragPanThreshold) { dragDist = 0; dragScrolled = false; return; } // a pan, not a press
+  if (dragScrolled || dragDist >= dragPanThreshold || wheelScrolled) { dragDist = 0; dragScrolled = false; wheelScrolled = false; return; } // a pan / wheel tick, not a press
       // Reference: centerclick plays the CURRENT active track
       // (useOptionSelect reads optionsRef[indexRef] — the backsideIndex),
       // not whichever row was clicked. Clicking any row is a center-click.
@@ -237,6 +238,7 @@ function scrollBy(deltaX, deltaY) {
   wheelAccum += delta;
   if (Math.abs(delta) >= 120) showLetter();
   if (Math.abs(wheelAccum) < 40) return; // no tick yet — velocity untouched
+  wheelScrolled = true; // a tick happened: suppress the next press, like hasScrolled
   const stepDir = wheelAccum > 0 ? 1 : -1;
   // Reference ClickWheel velocity is computed only when a tick fires:
   // raw = 1000/dt since the previous tick, EMA (15*prev+raw)/16, reset on
@@ -282,6 +284,7 @@ function startDrag(x, y, target, pointerType) {
   // other pointer types use PAN_THRESHOLD (5).
   dragPanThreshold = pointerType === "touch" ? 15 : 5;
   dragAngleThreshold = pointerType === "touch" ? 23 : 15; // TOUCH_ANGLE_OFFSET_THRESHOLD / ANGLE_OFFSET_THRESHOLD
+  wheelScrolled = false; // a new press starts fresh — only a tick during this press suppresses it
   dragging = true; dragDist = 0; dragScrolled = false; lastDragX = x; lastDragY = y;
   dragStartX = x; dragStartY = y;
   dragStart = view === "coverflow" ? x : y;
