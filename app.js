@@ -178,6 +178,7 @@ function render() {
           // side cover makes that cover active (unselecting any flipped cover),
           // instead of flipping the currently active one.
           if (playing) return; // Reference forwardScroll/backwardScroll block while playingAlbum: a cover press must not unplay or move
+          if (isSelected && +el.dataset.index !== selected) return; // Reference forwardScroll/backwardScroll block while selectedAlbum: a side-cover press must not move or unflip
           if (+el.dataset.index !== selected) { isSelected = false; playing = false; moveTo(+el.dataset.index); return; }
           if (isSelected && !playing && surface.querySelector(".backside-list")) {
             // Reference BacksideContent/SelectableList: centerclick plays the
