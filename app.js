@@ -129,7 +129,6 @@ function render() {
     // Reference: setHeaderTitle("Now Playing") on play, "Cover Flow" on Menu
     viewLabel.textContent = playing ? "Now Playing" : "Cover Flow";
     positionLabel.textContent = `${selected + 1} / ${list.length}`;
-    const midpoint = { x: lcd.clientWidth / 2, y: lcd.clientHeight / 2 };
     // Reuse the container + cover nodes across renders (reference AlbumCover
     // reuses DOM nodes, so .25s/.3s transform transitions actually animate).
     // Only the info/now-playing sibling is replaced.
@@ -140,6 +139,10 @@ function render() {
     }
     [...surface.children].forEach(el => { if (el !== cfContainer && el !== cfFooter) el.remove(); });
     if (!surface.contains(cfContainer)) surface.appendChild(cfContainer);
+    // Reference updateMidpoint: midpoint from the AlbumsContainer rect
+    // (containerRef.getBoundingClientRect()), not the whole LCD.
+    const cfRect = cfContainer.getBoundingClientRect();
+    const midpoint = { x: cfRect.width / 2, y: cfRect.height / 2 };
     const visible = new Set();
     list.forEach((x, i) => {
       // Reference AlbumCover: isVisible = index > activeIndex - 15 && index < activeIndex + 15 (diff <= 14)
