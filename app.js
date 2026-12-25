@@ -88,6 +88,7 @@ let cfContainer = null; // persistent Cover Flow container (reference reuses DOM
 let cfEls = new Map(); // index -> cover element
 let cfInnerKey = new Map(); // index -> innerHTML state key (skip rebuild when unchanged, preserving backside scroll)
 let cfFooter = null, cfFooterKey = ""; // persistent Info/NowPlaying footer (reference AnimatePresence fades only on change)
+let backsideMountAt = 0, prevFlipped = false; // reference useScrollIntoView mountDelay: 350ms before scrolling the backside list (avoids interrupting fadeScale)
 
 function render() {
   clampSelected();
@@ -188,6 +189,7 @@ function render() {
       el.style.transform = transform;
       if (cfInnerKey.get(i) !== innerKey) {
         cfInnerKey.set(i, innerKey);
+        if (isActive && isSelected && !playing && !prevFlipped) backsideMountAt = Date.now(); // backside first mount only (reference mountDelay is one-time)
         el.innerHTML = isActive && isSelected && !playing
           ? `<div class="backside"><div class="backside-header"><b>${x.title}</b><span>${x.artist}</span></div><div class="backside-list">${x.genres.map((g, gi) => `<div class="${gi === backsideIndex ? "selected-track" : ""}" data-track="${gi}"><div class="track-label"><span class="label">${g}</span><span class="sublabel">${String(gi + 1).padStart(2, "0")}</span></div>${gi === backsideIndex ? '<svg class="track-arrow" aria-hidden="true" viewBox="0 0 24 24"><path fill="white" d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>' : ""}</div>`).join("")}</div></div>`
           : `<img class="artwork" src="${x.cover}" alt="${x.title}">`;
@@ -215,7 +217,7 @@ function render() {
     // Reference useScrollIntoView (block: "nearest"): scroll only when the
     // active row is not fully visible. Compare bounding rects against the list
     // viewport (offsetTop is relative to .backside, not the scroll container).
-    if (isSelected && !playing) {
+    if (isSelected && !playing && Date.now() - backsideMountAt >= 350) {
       const listEl = surface.querySelector(".backside-list");
       const active = surface.querySelector(".backside-list .selected-track");
       if (listEl && active) {
@@ -224,6 +226,7 @@ function render() {
         else if (ar.bottom > lr.bottom) listEl.scrollTop += ar.bottom - lr.bottom;
       }
     }
+    prevFlipped = isSelected && !playing;
   }
 
   surface.querySelectorAll("[data-filter]").forEach(b => {
