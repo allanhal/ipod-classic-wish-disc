@@ -380,7 +380,7 @@ function selectCurrent() {
 function menuBack() {
   // Reference handleMenuClick: playing -> clear playing only (selected stays, backside returns);
   // a second Menu clears selection. Never clear both in one step.
-  if (playing) { playing = false; render(); }
+  if (playing) { playing = false; backsideIndex = 0; render(); } // reference BacksideContent remounts on Menu: useScrollHandler re-initializes to 0
   else if (isSelected) { isSelected = false; render(); } // unselect: flip back to the front cover
   else if (view === "coverflow") { view = "split"; render(); }
   else { view = "coverflow"; render(); } // from the split list, Menu returns to Cover Flow
