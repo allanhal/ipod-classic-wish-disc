@@ -148,16 +148,17 @@ function render() {
           : `<div class="info-container"><h3>${list[selected].title}</h3><h3>${list[selected].artist}</h3></div>`}
       </div>`;
     bindCoverflow();
-    // Reference useScrollIntoView: keep the active SelectableList item visible
-    // after every backside render. The DOM is rebuilt on each render, so
-    // scrollIntoView alone does not survive; position the list explicitly so
-    // the active track is centred in the overflow container.
+    // Reference useScrollIntoView (SelectableList mountDelay: 350ms):
+    // scrollIntoView({block:"nearest"}) — only scroll when the active row is
+    // NOT fully visible; a fully-visible row must not move. The DOM is rebuilt
+    // on each render, so do the equivalent calculation synchronously here.
     if (isSelected && !playing) {
       const listEl = surface.querySelector(".backside-list");
       const active = surface.querySelector(".backside-list .selected-track");
       if (listEl && active) {
-        const target = active.offsetTop - (listEl.clientHeight - active.clientHeight) / 2;
-        listEl.scrollTop = Math.max(0, target);
+        const top = active.offsetTop, bottom = top + active.clientHeight;
+        if (top < listEl.scrollTop) listEl.scrollTop = top;
+        else if (bottom > listEl.scrollTop + listEl.clientHeight) listEl.scrollTop = bottom - listEl.clientHeight;
       }
     }
   }
