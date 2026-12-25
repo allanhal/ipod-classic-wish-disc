@@ -196,7 +196,8 @@ body {
   z-index: 1;
   height: calc(100% - 20px);
   overflow: hidden;
-  animation: fadeIn .35s ease;
+  /* Reference: AnimatePresence fade (0.3s) on NowPlayingContainer */
+  animation: fadeIn .3s ease;
 }
 .now-playing .np-meta {
   display: flex;
@@ -235,6 +236,8 @@ body {
   padding-bottom: 16px;
   text-align: center;
   z-index: 0;
+  /* Reference: AnimatePresence fade (0.3s) on the container itself, not per h3 */
+  animation: fadeIn .3s ease;
 }
 .info-container h3 {
   margin: 0; padding: 0 16px;
@@ -248,7 +251,6 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   word-break: break-word;
-  animation: fadeIn .35s ease;
 }
 .info-container h3:first-of-type { margin-top: 8px; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
