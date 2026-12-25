@@ -155,12 +155,16 @@ function render() {
     // NOT fully visible; a fully-visible row must not move. The DOM is rebuilt
     // on each render, so do the equivalent calculation synchronously here.
     if (isSelected && !playing) {
+      // Reference useScrollIntoView (block: "nearest"): scroll only when the
+      // active row is not fully visible. offsetTop is relative to the
+      // offsetParent (.backside, absolute), not the scroll container, so
+      // compare bounding rects against the list viewport instead.
       const listEl = surface.querySelector(".backside-list");
       const active = surface.querySelector(".backside-list .selected-track");
       if (listEl && active) {
-        const top = active.offsetTop, bottom = top + active.clientHeight;
-        if (top < listEl.scrollTop) listEl.scrollTop = top;
-        else if (bottom > listEl.scrollTop + listEl.clientHeight) listEl.scrollTop = bottom - listEl.clientHeight;
+        const lr = listEl.getBoundingClientRect(), ar = active.getBoundingClientRect();
+        if (ar.top < lr.top) listEl.scrollTop += ar.top - lr.top;
+        else if (ar.bottom > lr.bottom) listEl.scrollTop += ar.bottom - lr.bottom;
       }
     }
   }
