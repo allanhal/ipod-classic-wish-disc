@@ -180,11 +180,10 @@ function bindCoverflow() {
       // Reference ClickWheel handlePanEnd: a press is a click only if it
       // scrolled less than the pan threshold (5px mouse / 15px touch).
       if (dragDist >= dragPanThreshold) { dragDist = 0; return; } // a pan, not a press
-      // Reference BacksideContent: center-click on a track plays that track
-      // (handleSelect -> setPlayingAlbum(true)), not just any Select.
-      const track = e.target.closest(".backside-list div[data-track]");
-      if (track && isSelected && !playing) {
-        backsideIndex = +track.dataset.track;
+      // Reference: centerclick plays the CURRENT active track
+      // (useOptionSelect reads optionsRef[indexRef] — the backsideIndex),
+      // not whichever row was clicked. Clicking any row is a center-click.
+      if (isSelected && !playing && surface.querySelector(".backside-list")) {
         playing = true;
         render();
         return;
