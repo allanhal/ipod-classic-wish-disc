@@ -87,12 +87,14 @@ function showLetter() {
 let cfContainer = null; // persistent Cover Flow container (reference reuses DOM nodes, so transform transitions animate)
 let cfEls = new Map(); // index -> cover element
 let cfInnerKey = new Map(); // index -> innerHTML state key (skip rebuild when unchanged, preserving backside scroll)
+let cfFooter = null, cfFooterKey = ""; // persistent Info/NowPlaying footer (reference AnimatePresence fades only on change)
 
 function render() {
   clampSelected();
   const list = filtered();
 
   if (view === "split") {
+    if (cfFooter) { cfFooter.remove(); cfFooter = null; cfFooterKey = ""; }
     cfContainer = null; cfEls.clear(); cfInnerKey.clear();
     viewLabel.textContent = "Albums";
     positionLabel.textContent = `${selected + 1} / ${list.length}`;
@@ -136,7 +138,7 @@ function render() {
       cfContainer.className = "coverflow-container";
       cfEls.clear(); cfInnerKey.clear();
     }
-    [...surface.children].forEach(el => { if (el !== cfContainer) el.remove(); });
+    [...surface.children].forEach(el => { if (el !== cfContainer && el !== cfFooter) el.remove(); });
     if (!surface.contains(cfContainer)) surface.appendChild(cfContainer);
     const visible = new Set();
     list.forEach((x, i) => {
@@ -179,15 +181,24 @@ function render() {
       }
     });
     cfEls.forEach((el, i) => { if (!visible.has(i)) { el.remove(); cfEls.delete(i); cfInnerKey.delete(i); } });
-    const footer = document.createElement("div");
-    if (playing) {
-      footer.className = "now-playing";
-      footer.innerHTML = `<div class="np-meta"><div class="np-artwork"><img src="${list[selected].cover}" alt="${list[selected].title} album artwork"></div><div class="np-info"><div class="np-title">${list[selected].genres[backsideIndex] || list[selected].title}</div><div class="np-sub">${list[selected].artist}</div><div class="np-sub">${list[selected].title}</div></div></div>`;
+    // Reuse the footer when nothing it displays changed (reference fades
+    // only on album/state change, not on every render).
+    const footerKey = `${selected}|${playing}|${backsideIndex}`;
+    if (cfFooter && cfFooterKey === footerKey && surface.contains(cfFooter)) {
+      // keep existing footer; its fade animation does not replay
     } else {
-      footer.className = "info-container";
-      footer.innerHTML = `<h3>${list[selected].title}</h3><h3>${list[selected].artist}</h3>`;
+      if (cfFooter) cfFooter.remove();
+      const footer = document.createElement("div");
+      if (playing) {
+        footer.className = "now-playing";
+        footer.innerHTML = `<div class="np-meta"><div class="np-artwork"><img src="${list[selected].cover}" alt="${list[selected].title} album artwork"></div><div class="np-info"><div class="np-title">${list[selected].genres[backsideIndex] || list[selected].title}</div><div class="np-sub">${list[selected].artist}</div><div class="np-sub">${list[selected].title}</div></div></div>`;
+      } else {
+        footer.className = "info-container";
+        footer.innerHTML = `<h3>${list[selected].title}</h3><h3>${list[selected].artist}</h3>`;
+      }
+      surface.appendChild(footer);
+      cfFooter = footer; cfFooterKey = footerKey;
     }
-    surface.appendChild(footer);
     // Reference useScrollIntoView (block: "nearest"): scroll only when the
     // active row is not fully visible. Compare bounding rects against the list
     // viewport (offsetTop is relative to .backside, not the scroll container).
