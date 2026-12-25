@@ -177,6 +177,7 @@ function render() {
           // Reference: centerclick acts on the active cover only. A click on a
           // side cover makes that cover active (unselecting any flipped cover),
           // instead of flipping the currently active one.
+          if (playing) return; // Reference forwardScroll/backwardScroll block while playingAlbum: a cover press must not unplay or move
           if (+el.dataset.index !== selected) { isSelected = false; playing = false; moveTo(+el.dataset.index); return; }
           if (isSelected && !playing && surface.querySelector(".backside-list")) {
             // Reference BacksideContent/SelectableList: centerclick plays the
