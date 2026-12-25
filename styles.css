@@ -113,7 +113,8 @@ body {
   perspective: 500px;
   /* Covers scale with the screen like the original (8em), bigger on phones */
   font-size: clamp(16px, 4.2vw, 22px);
-  overflow: hidden;
+  /* Reference AlbumsContainer has no overflow clipping: the expanded backside
+     (inset -28% top) must not be clipped by the container */
 }
 .cover-item {
   position: absolute;
