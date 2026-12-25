@@ -84,11 +84,16 @@ function showLetter() {
   letterTimer = setTimeout(() => letterEl.classList.remove("show"), 650);
 }
 
+let cfContainer = null; // persistent Cover Flow container (reference reuses DOM nodes, so transform transitions animate)
+let cfEls = new Map(); // index -> cover element
+let cfInnerKey = new Map(); // index -> innerHTML state key (skip rebuild when unchanged, preserving backside scroll)
+
 function render() {
   clampSelected();
   const list = filtered();
 
   if (view === "split") {
+    cfContainer = null; cfEls.clear(); cfInnerKey.clear();
     viewLabel.textContent = "Albums";
     positionLabel.textContent = `${selected + 1} / ${list.length}`;
     const a = list[selected];
@@ -123,42 +128,70 @@ function render() {
     viewLabel.textContent = playing ? "Now Playing" : "Cover Flow";
     positionLabel.textContent = `${selected + 1} / ${list.length}`;
     const midpoint = { x: lcd.clientWidth / 2, y: lcd.clientHeight / 2 };
-    surface.innerHTML = `
-      <div class="coverflow-container">
-        ${list.map((x, i) => {
-          // Reference AlbumCover: isVisible = index > activeIndex - 15 && index < activeIndex + 15 (diff <= 14)
-          if (Math.abs(i - selected) > 14) return "";
-          const offset = getOffsetPx(i - selected, midpoint.x);
-          const isActive = i === selected;
-          // Reference: isPlaying = isSelected && playingAlbum
-          const isPlaying = isActive && isSelected && playing;
-          const transform = isPlaying
-            ? `translate(${midpoint.x / 9}px, 8px) rotateY(35deg)`
-            : isActive
-              ? `translate3d(${midpoint.x - 60}px, 4px, 20px) ${isSelected ? "rotateY(-180deg) translateY(25%) scale(0.96)" : ""}`
-              : `translateX(${offset}px) scale(1.1) translateZ(-65px) rotateY(${i < selected ? "70deg" : "-70deg"})`;
-          // Reference SelectableListItem: Label (track name) + Sublabel (track number),
-          // active row gets the arrow icon on the right (arrow_right.svg)
-          // Reference BacksideContent: header + SelectableList only — no footer
-          const inner = isActive && isSelected && !playing
-            ? `<div class="backside"><div class="backside-header"><b>${x.title}</b><span>${x.artist}</span></div><div class="backside-list">${x.genres.map((g, i) => `<div class="${i === backsideIndex ? "selected-track" : ""}" data-track="${i}"><div class="track-label"><span class="label">${g}</span><span class="sublabel">${String(i + 1).padStart(2, "0")}</span></div>${i === backsideIndex ? '<span class="track-arrow" aria-hidden="true">›</span>' : ""}</div>`).join("")}</div></div>`
-            : `<img class="artwork" src="${x.cover}" alt="${x.title}">`;
-          return `<div class="cover-item${isActive ? " selected" : ""}${isPlaying ? " playing" : ""}${isActive && isSelected ? " flipped" : ""}" data-index="${i}" style="z-index: ${1 - Math.abs(i - selected)}; ${playing && !isActive ? "opacity: 0;" : ""} transform: ${transform}">${inner}</div>`;
-        }).join("")}
-      </div>
-      ${playing
-        ? `<div class="now-playing"><div class="np-meta"><div class="np-artwork"><img src="${list[selected].cover}" alt="${list[selected].title} album artwork"></div><div class="np-info"><div class="np-title">${list[selected].genres[backsideIndex] || list[selected].title}</div><div class="np-sub">${list[selected].artist}</div><div class="np-sub">${list[selected].title}</div></div></div></div>`
-        : `<div class="info-container"><h3>${list[selected].title}</h3><h3>${list[selected].artist}</h3></div>`}`;
-    bindCoverflow();
-    // Reference useScrollIntoView (SelectableList mountDelay: 350ms):
-    // scrollIntoView({block:"nearest"}) — only scroll when the active row is
-    // NOT fully visible; a fully-visible row must not move. The DOM is rebuilt
-    // on each render, so do the equivalent calculation synchronously here.
+    // Reuse the container + cover nodes across renders (reference AlbumCover
+    // reuses DOM nodes, so .25s/.3s transform transitions actually animate).
+    // Only the info/now-playing sibling is replaced.
+    if (!cfContainer || !surface.contains(cfContainer)) {
+      cfContainer = document.createElement("div");
+      cfContainer.className = "coverflow-container";
+      cfEls.clear(); cfInnerKey.clear();
+    }
+    [...surface.children].forEach(el => { if (el !== cfContainer) el.remove(); });
+    if (!surface.contains(cfContainer)) surface.appendChild(cfContainer);
+    const visible = new Set();
+    list.forEach((x, i) => {
+      // Reference AlbumCover: isVisible = index > activeIndex - 15 && index < activeIndex + 15 (diff <= 14)
+      if (Math.abs(i - selected) > 14) return;
+      visible.add(i);
+      const offset = getOffsetPx(i - selected, midpoint.x);
+      const isActive = i === selected;
+      const isPlaying = isActive && isSelected && playing;
+      const transform = isPlaying
+        ? `translate(${midpoint.x / 9}px, 8px) rotateY(35deg)`
+        : isActive
+          ? `translate3d(${midpoint.x - 60}px, 4px, 20px) ${isSelected ? "rotateY(-180deg) translateY(25%) scale(0.96)" : ""}`
+          : `translateX(${offset}px) scale(1.1) translateZ(-65px) rotateY(${i < selected ? "70deg" : "-70deg"})`;
+      // Reference SelectableListItem: Label (track name) + Sublabel (track number),
+      // active row gets the arrow icon on the right (arrow_right.svg)
+      // Reference BacksideContent: header + SelectableList only — no footer
+      const innerKey = `${isActive}|${isSelected}|${playing}|${backsideIndex}|${x.title}`;
+      let el = cfEls.get(i);
+      if (!el) {
+        el = document.createElement("div");
+        el.dataset.index = i;
+        el.addEventListener("click", e => {
+          if (dragScrolled || dragDist >= dragPanThreshold || wheelScrolled) { dragDist = 0; dragScrolled = false; wheelScrolled = false; return; }
+          if (isSelected && !playing && surface.querySelector(".backside-list")) { playing = true; render(); return; }
+          selectCurrent();
+        });
+        cfEls.set(i, el);
+        cfContainer.appendChild(el);
+      }
+      el.className = `cover-item${isActive ? " selected" : ""}${isPlaying ? " playing" : ""}${isActive && isSelected ? " flipped" : ""}`;
+      el.style.zIndex = 1 - Math.abs(i - selected);
+      el.style.opacity = (playing && !isActive) ? "0" : "";
+      el.style.transform = transform;
+      if (cfInnerKey.get(i) !== innerKey) {
+        cfInnerKey.set(i, innerKey);
+        el.innerHTML = isActive && isSelected && !playing
+          ? `<div class="backside"><div class="backside-header"><b>${x.title}</b><span>${x.artist}</span></div><div class="backside-list">${x.genres.map((g, gi) => `<div class="${gi === backsideIndex ? "selected-track" : ""}" data-track="${gi}"><div class="track-label"><span class="label">${g}</span><span class="sublabel">${String(gi + 1).padStart(2, "0")}</span></div>${gi === backsideIndex ? '<span class="track-arrow" aria-hidden="true">›</span>' : ""}</div>`).join("")}</div></div>`
+          : `<img class="artwork" src="${x.cover}" alt="${x.title}">`;
+      }
+    });
+    cfEls.forEach((el, i) => { if (!visible.has(i)) { el.remove(); cfEls.delete(i); cfInnerKey.delete(i); } });
+    const footer = document.createElement("div");
+    if (playing) {
+      footer.className = "now-playing";
+      footer.innerHTML = `<div class="np-meta"><div class="np-artwork"><img src="${list[selected].cover}" alt="${list[selected].title} album artwork"></div><div class="np-info"><div class="np-title">${list[selected].genres[backsideIndex] || list[selected].title}</div><div class="np-sub">${list[selected].artist}</div><div class="np-sub">${list[selected].title}</div></div></div>`;
+    } else {
+      footer.className = "info-container";
+      footer.innerHTML = `<h3>${list[selected].title}</h3><h3>${list[selected].artist}</h3>`;
+    }
+    surface.appendChild(footer);
+    // Reference useScrollIntoView (block: "nearest"): scroll only when the
+    // active row is not fully visible. Compare bounding rects against the list
+    // viewport (offsetTop is relative to .backside, not the scroll container).
     if (isSelected && !playing) {
-      // Reference useScrollIntoView (block: "nearest"): scroll only when the
-      // active row is not fully visible. offsetTop is relative to the
-      // offsetParent (.backside, absolute), not the scroll container, so
-      // compare bounding rects against the list viewport instead.
       const listEl = surface.querySelector(".backside-list");
       const active = surface.querySelector(".backside-list .selected-track");
       if (listEl && active) {
