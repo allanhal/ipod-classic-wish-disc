@@ -237,6 +237,20 @@ body {
   width: 100%;
   padding: 0 16px 16px; /* Controls Container: padding 0 Unit.MD Unit.MD */
 }
+/* Reference Controls MainContainer/ScrubberContainer: absolute inset Unit.XS,
+   transition transform 0.3s. Default: VolumeBar hidden (active=false), Main visible */
+.now-playing .np-volume-wrap, .now-playing .np-main {
+  position: absolute;
+  top: 0; bottom: 0; left: 8px; right: 8px;
+  transition: transform .3s ease;
+}
+.now-playing .np-volume-wrap { transform: translateX(-110%); }
+.now-playing .np-volumebar {
+  position: relative; display: flex; flex: 1; height: 1em; padding: 0 12px;
+  -webkit-box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(60%, transparent), to(rgba(250,250,250,.1)));
+}
+.now-playing .np-vol-icon { font-size: 12px; margin: auto 0; width: 30px; height: 16px; text-align: center; color: rgb(99,101,103); }
+.now-playing .np-volume-progress { flex: 1; }
 /* Reference TrackProgress Container: flex 1, height 1em, padding 0 Unit.SM,
    grid 40px 1fr 40px */
 .now-playing .np-trackprogress {

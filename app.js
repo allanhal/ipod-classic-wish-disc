@@ -239,7 +239,12 @@ function render() {
         // MetadataContainer (70%), then ControlsContainer (30%) with
         // TrackProgress: current-time label, ProgressBar, remaining-time label.
         // No audio is playing here, so both labels are --:-- and percent is 0.
-        footer.innerHTML = `<div class="np-statusbar"></div><div class="np-meta"><div class="np-artwork"><img src="${list[selected].cover}" alt="${list[selected].title} album artwork"></div><div class="np-info"><div class="np-title">${list[selected].genres[backsideIndex] || list[selected].title}</div><div class="np-sub">${list[selected].artist}</div><div class="np-sub">${list[selected].title}</div></div></div><div class="np-controls"><div class="np-trackprogress"><span class="np-label left">--:--</span><div class="np-progress"><div class="np-progress-fill"></div></div><span class="np-label right">--:--</span></div></div>`;
+        // Reference Controls: Container (relative, padding 0 MD MD) holding
+        // ScrubberContainer (VolumeBar) + MainContainer (TrackProgress), both
+        // absolute inset Unit.XS with 0.3s transform transitions. Default
+        // useVolumeHandler active=false: VolumeBar hidden translateX(-110%),
+        // MainContainer visible. VolumeBar percent is 0 (no volume set).
+        footer.innerHTML = `<div class="np-statusbar"></div><div class="np-meta"><div class="np-artwork"><img src="${list[selected].cover}" alt="${list[selected].title} album artwork"></div><div class="np-info"><div class="np-title">${list[selected].genres[backsideIndex] || list[selected].title}</div><div class="np-sub">${list[selected].artist}</div><div class="np-sub">${list[selected].title}</div></div></div><div class="np-controls"><div class="np-volume-wrap"><div class="np-volumebar"><span class="np-vol-icon">◀</span><div class="np-progress np-volume-progress"><div class="np-progress-fill"></div></div><span class="np-vol-icon">▶</span></div></div><div class="np-main"><div class="np-trackprogress"><span class="np-label left">--:--</span><div class="np-progress"><div class="np-progress-fill"></div></div><span class="np-label right">--:--</span></div></div></div>`;
       } else {
         footer.className = "info-container";
         footer.innerHTML = `<h3>${list[selected].title}</h3><h3>${list[selected].artist}</h3>`;
