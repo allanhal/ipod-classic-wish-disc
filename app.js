@@ -288,10 +288,13 @@ function dragMove(x, y) {
   // toward pan suppression just as a horizontal one does.
   dragDist = Math.max(dragDist, Math.hypot(x - dragStartX, y - dragStartY));
   if (view === "coverflow" && isSelected && !playing) { // backside track drag
-    if (Math.abs(d) > 40) {
-      const dir = d > 0 ? -1 : 1; // drag right = backward, drag left = forward
-      dragStep(dir);
-      dragStart = x;
+    // Reference ClickWheel pan is angular (both axes matter): dominant-axis
+    // drag, one tick per ~40px — same mapping as the cover-flow branch.
+    const dx = x - dragStartX, dy = y - dragStartY;
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      if (Math.abs(dx) > 40) { dragStep(dx > 0 ? -1 : 1); dragStartX = x; dragStartY = y; }
+    } else {
+      if (Math.abs(dy) > 40) { dragStep(dy < 0 ? 1 : -1); dragStartX = x; dragStartY = y; }
     }
     return;
   }
