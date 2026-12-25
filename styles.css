@@ -130,7 +130,8 @@ body {
   top: 20px;
   width: 8em; height: 8em;
   /* Reference Container: transition 0.25s; -webkit-box-reflect on the container, not the Artwork */
-  transition: transform .25s ease, opacity .35s ease;
+  background: transparent;
+  transition: transform .25s ease, opacity .35s ease, background .35s ease;
   transform-style: preserve-3d;
   cursor: pointer;
   /* overflow must stay visible so the expanded backside panel is not clipped */
@@ -138,9 +139,9 @@ body {
   -webkit-box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(70%, transparent), to(rgba(240,240,240,.2)));
 }
 /* Reference: active cover transition 0.3s */
-.cover-item.selected { transition: transform .3s ease, opacity .35s ease; }
+.cover-item.selected { transition: transform .3s ease, opacity .35s ease, background .35s ease; }
 /* Reference: selected (flipped) cover transition 0.5s and no reflection */
-.cover-item.flipped { transition: transform .5s ease, opacity .35s ease; -webkit-box-reflect: none; }
+.cover-item.flipped { transition: transform .5s ease, opacity .35s ease, background .35s ease; -webkit-box-reflect: none; }
 .cover-item.flipped img.artwork { opacity: 0; }
 /* Reference: when playing, Artwork opacity returns to 1 (selected && playing) */
 .cover-item.playing img.artwork { opacity: 1; }
@@ -245,6 +246,8 @@ body {
   padding-bottom: 16px;
   text-align: center;
   z-index: 0;
+  overflow: hidden;
+  min-width: 0;
   /* Reference fade: opening is instant (no transition on open); only the
      exit (closing) animates over 0.3s — handled by .fading-out below */
 }
