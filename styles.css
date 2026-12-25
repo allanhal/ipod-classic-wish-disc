@@ -306,4 +306,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .split-art img { animation: none; }
   .list-scroll, .cover-item { transition: none; }
+  .cover-item .backside { animation: none; }
+  .now-playing, .info-container { animation: none; }
 }
