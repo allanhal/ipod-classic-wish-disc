@@ -284,7 +284,10 @@ function startDrag(x, y, target, pointerType) {
 function dragMove(x, y) {
   if (!dragging) return;
   const d = (view === "coverflow" ? x : y) - dragStart;
-  dragDist = Math.max(dragDist, Math.abs(d));
+  // Reference ClickWheel handlePanEnd: press distance is Euclidean from the
+  // press start (sqrt(dx²+dy²)), not max-axis — a vertical drag must count
+  // toward pan suppression just as a horizontal one does.
+  dragDist = Math.max(dragDist, Math.hypot(x - dragStartX, y - dragStartY));
   if (view === "coverflow" && isSelected && !playing) { // backside track drag
     if (Math.abs(d) > 40) {
       const dir = d > 0 ? -1 : 1; // drag right = backward, drag left = forward
