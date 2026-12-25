@@ -163,6 +163,10 @@ function render() {
         el.dataset.index = i;
         el.addEventListener("click", e => {
           if (dragScrolled || dragDist >= dragPanThreshold || wheelScrolled) { dragDist = 0; dragScrolled = false; wheelScrolled = false; return; }
+          // Reference: centerclick acts on the active cover only. A click on a
+          // side cover makes that cover active (unselecting any flipped cover),
+          // instead of flipping the currently active one.
+          if (+el.dataset.index !== selected) { isSelected = false; playing = false; moveTo(+el.dataset.index); return; }
           if (isSelected && !playing && surface.querySelector(".backside-list")) { playing = true; render(); return; }
           selectCurrent();
         });
