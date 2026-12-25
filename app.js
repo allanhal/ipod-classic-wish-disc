@@ -235,7 +235,11 @@ function render() {
       const footer = document.createElement("div");
       if (playing) {
         footer.className = "now-playing";
-        footer.innerHTML = `<div class="np-meta"><div class="np-artwork"><img src="${list[selected].cover}" alt="${list[selected].title} album artwork"></div><div class="np-info"><div class="np-title">${list[selected].genres[backsideIndex] || list[selected].title}</div><div class="np-sub">${list[selected].artist}</div><div class="np-sub">${list[selected].title}</div></div></div>`;
+        // Reference NowPlaying: StatusBar (empty when shuffle/repeat are off),
+        // MetadataContainer (70%), then ControlsContainer (30%) with
+        // TrackProgress: current-time label, ProgressBar, remaining-time label.
+        // No audio is playing here, so both labels are --:-- and percent is 0.
+        footer.innerHTML = `<div class="np-statusbar"></div><div class="np-meta"><div class="np-artwork"><img src="${list[selected].cover}" alt="${list[selected].title} album artwork"></div><div class="np-info"><div class="np-title">${list[selected].genres[backsideIndex] || list[selected].title}</div><div class="np-sub">${list[selected].artist}</div><div class="np-sub">${list[selected].title}</div></div></div><div class="np-controls"><div class="np-trackprogress"><span class="np-label left">--:--</span><div class="np-progress"><div class="np-progress-fill"></div></div><span class="np-label right">--:--</span></div></div>`;
       } else {
         footer.className = "info-container";
         footer.innerHTML = `<h3>${list[selected].title}</h3><h3>${list[selected].artist}</h3>`;
