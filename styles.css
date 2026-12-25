@@ -175,6 +175,7 @@ body {
 }
 .cover-item .backside .backside-header {
   flex-shrink: 0; padding: 4px 8px;
+  min-width: 0; /* Reference BacksideContent InfoContainer: min-width: 0 */
   background: linear-gradient(to bottom, #6585ad, #789ab3);
   border-bottom: 1px solid #6d87a3;
 }
