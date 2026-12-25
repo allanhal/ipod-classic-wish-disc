@@ -149,10 +149,16 @@ function render() {
       </div>`;
     bindCoverflow();
     // Reference useScrollIntoView: keep the active SelectableList item visible
-    // (block: "nearest") after every backside render.
+    // after every backside render. The DOM is rebuilt on each render, so
+    // scrollIntoView alone does not survive; position the list explicitly so
+    // the active track is centred in the overflow container.
     if (isSelected && !playing) {
+      const listEl = surface.querySelector(".backside-list");
       const active = surface.querySelector(".backside-list .selected-track");
-      if (active) active.scrollIntoView({ block: "nearest" });
+      if (listEl && active) {
+        const target = active.offsetTop - (listEl.clientHeight - active.clientHeight) / 2;
+        listEl.scrollTop = Math.max(0, target);
+      }
     }
   }
 
